@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 升级 pi 核心 `@earendil-works/pi-coding-agent` 1.6.1 → 1.10.0：核对 1.7.0–1.10.0 破坏性变更，桥接接口无需改动；`SessionManager.open()` 始终显式传入 `sessionDir`，`bindExtensions({})` 补调经实测仍需保留，退出路径继续等待 `settleCredentialWrites()`。
+- 依赖链继续使用 `undici@8.12.4`；`npm audit --omit=dev` 报告 pi 固定依赖 `minimatch@11.0.9` 与 `semver@7.8.5` 的 3 项上游公告（1 low、2 moderate），完整审计 10 项（含开发依赖）。
+
 ## [1.7.6] - 2026-11-27
 
 ### Changed
