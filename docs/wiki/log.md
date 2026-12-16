@@ -262,3 +262,7 @@ PR #3（fork）把 pi-coding-agent 0.82.0 升到 1.4.0，冲突只在 `package-l
 ## [2026-11-27] release | 发布 1.7.6
 
 版本号 1.7.5 → 1.7.6，内容为 pi 核心 1.6.1 升级与退出前等待 SDK 凭据写入。提交 `3374339` 推送 main 触发发布，CI 45974907920 三平台 check 与 publish 全部成功；registry `latest`/`version` 均为 1.7.6，tarball 核对版本与依赖 `@earendil-works/pi-coding-agent=1.6.1`；Release v1.7.6 非草稿、非预发布，指向 `3374339`，正文由 CHANGELOG 提取（Changed + Fixed）。顺带补完此前未完成的审计复核：生产链 `npm audit --omit=dev` 为 0 项，完整审计 7 项全部在开发依赖（vitest 3.2.7 链需升 vitest 5，vite/postcss 链与 fast-xml-parser 有非破坏性修复）。见 [1.7.6 发布记录](queries/release-1-7-6.md)。
+
+## [2026-12-16] chore | 升级 pi 核心到 1.10.0
+
+`@earendil-works/pi-coding-agent` 由 1.6.1 升到 npm 最新 1.10.0，锁文件 246 条 `resolved` 全为 `registry.npmjs.org`。1.7.0–1.10.0 的 Breaking Changes（遥测移除、`getShellConfig()` 环境变量传输、`SessionManager.open()` 默认目录、OpenRouter 图像 API 重命名、codemode `reachesTools`/pending namespace）均未影响桥接：桥接不调用相关接口，`SessionManager.open()` 始终显式传会话目录。业务代码零改动；`bindExtensions({})` 实测仍需保留（未绑定 `session_start` 计数 0，绑定后 1，reason `startup`），退出路径继续等待 `settleCredentialWrites()`。验证：typecheck、build 通过，187 项测试通过、7 项按平台跳过；真实 `src/index.ts` 后台启动后 SIGTERM 返回码 0 并按「收到退出信号 → 已退出」结束。审计：生产链 3 项（minimatch 11.0.9 / semver 7.8.5 上游公告），完整审计 10 项含开发依赖；undici 8.12.4 告警保持解除。见 [升级 pi 核心到 1.10.0](queries/pi-core-1-10-upgrade.md) 与 [规格](specs/pi-core-1-10-upgrade.md)。

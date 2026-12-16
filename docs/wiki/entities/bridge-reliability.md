@@ -3,7 +3,7 @@ title: 桥接运行可靠性
 type: entity
 tags: [桥接, HTTP, 退出, 文本]
 created: 2026-09-30
-updated: 2026-11-09
+updated: 2026-12-16
 status: active
 ---
 
@@ -27,6 +27,8 @@ status: active
 依赖 Node 标准库、iLink 客户端和 pi 会话管理器；不新增第三方依赖。
 
 ## 重要变更记录
+
+2026-12-16：升级 pi SDK 到 1.10.0，退出路径继续在 `pi.dispose()` 前等待 `settleCredentialWrites()`，桥接代码无需改动。验证：typecheck、build 通过，187 项测试通过、7 项按平台跳过；真实 `src/index.ts` 后台启动后 SIGTERM 返回码 0，日志按「收到退出信号 → 已退出」结束。见 [升级 pi 核心到 1.10.0](../queries/pi-core-1-10-upgrade.md)。
 
 2026-11-27：升级 pi SDK 到 1.6.1，退出路径在 `pi.dispose()` 前等待 `settleCredentialWrites()`，后台刷新轮换的 OAuth 令牌写入完成才退出；写入异常只记警告，不阻断实例锁释放。验证：typecheck、build 通过，187 项测试通过、7 项按平台跳过；真实 `src/index.ts` 后台启动后 SIGTERM 实测按「收到退出信号 → 已退出」结束。见 [升级 pi 核心到 1.6.1](../queries/pi-core-1-6-1-upgrade.md)。
 

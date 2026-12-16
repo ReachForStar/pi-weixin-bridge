@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-11-27
+updated: 2026-12-16
 ---
 
 # Wiki 索引
@@ -32,6 +32,10 @@ updated: 2026-11-27
 - [发布前人工确认](decisions/manual-release-confirmation.md) — 确认后修改版本并推送，CI 仅在版本变化时发布。
 - [npm 统一安装与版本分发](decisions/npm-distribution.md) — GitHub 保存源码，用户从 npm 安装和更新。
 
+## 规格 specs
+
+- [适配 pi 核心到 1.10.0](specs/pi-core-1-10-upgrade.md) — 问题陈述、验收标准、设计约束与验证方式。
+
 ## 查询沉淀 queries
 
 - [发布前可靠性检查](queries/pre-release-reliability.md) — 发布确认约束与消息处理待修复问题。
@@ -61,3 +65,4 @@ updated: 2026-11-27
 - [1.7.5 发布记录](queries/release-1-7-5.md) — 审查修复补丁版发版、CI 三平台与 npm 实际结果。
 - [升级 pi 核心到 1.6.1](queries/pi-core-1-6-1-upgrade.md) — 破坏性变更核对、凭据写入收尾、session_start 实测与 undici 告警解除。
 - [1.7.6 发布记录](queries/release-1-7-6.md) — pi 核心 1.6.1 升级发版、生产链审计 0 项与开发依赖遗留告警。
+- [升级 pi 核心到 1.10.0](queries/pi-core-1-10-upgrade.md) — 破坏性变更核对、session_start 实测保留补调、退出验证与新上游审计公告。

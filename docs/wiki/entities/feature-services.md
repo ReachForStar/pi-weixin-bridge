@@ -3,7 +3,7 @@ title: 微信功能服务与权限
 type: entity
 tags: [文件, 会话, 权限, 自动化, 模型]
 created: 2026-09-30
-updated: 2026-11-27
+updated: 2026-12-16
 status: active
 ---
 
@@ -26,9 +26,9 @@ status: active
 
 ## 上下游依赖
 
-用户明确允许安装 cron-parser 5.10.1 和 minisearch 7.2.0，固定版本已安装，复用 anydoc 0.2.4 和 pi SDK 1.6.1。索引不上传文件；OCR 上传必须每文件确认。
+用户明确允许安装 cron-parser 5.10.1 和 minisearch 7.2.0，固定版本已安装，复用 anydoc 0.2.4 和 pi SDK 1.10.0。索引不上传文件；OCR 上传必须每文件确认。
 
-安装后 `npm audit` 曾报 6 项已存在依赖链告警（3 moderate、3 high）。升级 pi SDK 到 1.6.1 后复核：生产链 `npm audit --omit=dev` 为 0 项（undici 8.12.4 高于修复线）；完整审计为 7 项（1 low、1 moderate、3 high、2 critical），全部在开发依赖（`vitest@3.2.7` 链、`vite@7.3.6` 与 `postcss` 链、测试用 `fast-xml-parser@5.11.2`）。生产包不包含这些依赖，测试工具链升级（vitest 5）属单独决策，见[1.7.6 发布记录](../queries/release-1-7-6.md)。
+安装后 `npm audit` 曾报 6 项已存在依赖链告警（3 moderate、3 high）。升级 pi SDK 到 1.10.0 后复核：`npm audit --omit=dev` 为 3 项（1 low、2 moderate），来自 SDK 固定依赖 `minimatch@11.0.9` 与 `semver@7.8.5` 的上游公告，`undici@8.12.4` 告警保持解除；完整审计为 10 项（1 low、4 moderate、3 high、2 critical），其余在开发依赖（`vitest@3.2.7` 链、`vite@7.3.6` 与 `postcss` 链、测试用 `fast-xml-parser@5.11.2`）。测试工具链升级（vitest 5）属单独决策，见[1.7.6 发布记录](../queries/release-1-7-6.md)与[升级 pi 核心到 1.10.0](../queries/pi-core-1-10-upgrade.md)。
 
 ## 重要变更记录
 
