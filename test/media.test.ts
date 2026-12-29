@@ -1,3 +1,4 @@
+import { tmpdir } from "node:os";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { mkdtempSync, mkdirSync, readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
@@ -60,7 +61,7 @@ describe("downloadInboundMedia 文件下载重试", () => {
 
   beforeEach(() => {
     mkdirSync("tmp", { recursive: true });
-    const ws = mkdtempSync(join("tmp", "piwx-media-"));
+    const ws = mkdtempSync(join(tmpdir(), "piwx-media-"));
     vi.stubEnv("PI_WEIXIN_WORKSPACE", ws);
     vi.stubEnv("PI_WEIXIN_STATE_DIR", join(ws, "state"));
     vi.stubEnv("USERPROFILE", ws);

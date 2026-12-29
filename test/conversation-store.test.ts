@@ -1,3 +1,4 @@
+import { tmpdir } from "node:os";
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -5,6 +6,7 @@ import { join, resolve } from "node:path";
 import { ConversationStore } from "../src/pi/conversation-store.js";
 
 function directories() {
+  // 固定留在仓库 tmp/：子进程 resume.mjs 通过相对 node_modules 解析包依赖，仓库外会 ERR_MODULE_NOT_FOUND
   mkdirSync("tmp", { recursive: true });
   const root = mkdtempSync(join("tmp", "conversation-test-"));
   const workspace = resolve(root, "workspace");

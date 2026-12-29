@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { extractText } from "../src/ilink/message.js";
+import { extractText } from "../src/message/parser.js";
 import { MessageItemType } from "../src/ilink/types.js";
 
 describe("extractText 消息正文提取", () => {

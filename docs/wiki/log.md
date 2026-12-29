@@ -266,3 +266,7 @@ PR #3（fork）把 pi-coding-agent 0.82.0 升到 1.4.0，冲突只在 `package-l
 ## [2026-12-16] chore | 升级 pi 核心到 1.10.0
 
 `@earendil-works/pi-coding-agent` 由 1.6.1 升到 npm 最新 1.10.0，锁文件 246 条 `resolved` 全为 `registry.npmjs.org`。1.7.0–1.10.0 的 Breaking Changes（遥测移除、`getShellConfig()` 环境变量传输、`SessionManager.open()` 默认目录、OpenRouter 图像 API 重命名、codemode `reachesTools`/pending namespace）均未影响桥接：桥接不调用相关接口，`SessionManager.open()` 始终显式传会话目录。业务代码零改动；`bindExtensions({})` 实测仍需保留（未绑定 `session_start` 计数 0，绑定后 1，reason `startup`），退出路径继续等待 `settleCredentialWrites()`。验证：typecheck、build 通过，187 项测试通过、7 项按平台跳过；真实 `src/index.ts` 后台启动后 SIGTERM 返回码 0 并按「收到退出信号 → 已退出」结束。审计：生产链 3 项（minimatch 11.0.9 / semver 7.8.5 上游公告），完整审计 10 项含开发依赖；undici 8.12.4 告警保持解除。见 [升级 pi 核心到 1.10.0](queries/pi-core-1-10-upgrade.md) 与 [规格](specs/pi-core-1-10-upgrade.md)。
+
+## [2026-12-29] refactor | 死代码删除、属性测试与测试提速
+
+四项目标落地：死代码删除（markdown.ts 9 导出减至 chunkText，删 buildVideoMessage/uploadVideo/dirExists/readPidOrNull，extractText 文件合并入 parser.ts，实测零调用 grep 复核）；等价收敛（uniqueByPrefix 统一 4 处短前缀匹配、builder 回复封套合并、bridge userFacingNotice 收敛）；历史修复 → 属性测试 test/properties.test.ts（11 类，含反例断言）；隐式不变量 test/invariants.test.ts（12 条，标注证明方式）。测试提速 44.7s → 16.9s：状态密集用例改 os.tmpdir()（/data/f fsync 约 28ms/次 vs /tmp 7ms）、config-command 无效用例同进程化。src 行数 6290 → 6179（-1.8%）：「删一半」与「不破坏功能」实测不可同时达成，规格验收已更新说明。验证：typecheck/build 通过，211 通过 + 7 跳过；npm pack 不含 test/tmp/docs。见 [规格](specs/speedup-prune-invariants.md)。

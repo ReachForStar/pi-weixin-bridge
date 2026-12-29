@@ -61,7 +61,3 @@ export function writeFileAtomic(file: string, data: string, mode = 0o600): void 
   fsyncDirectory(parent);
 }
 
-/** 目录是否存在（供调用方在需要时判断，避免各自重复 import existsSync） */
-export function dirExists(dir: string): boolean {
-  return existsSync(dir);
-}

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { CronExpressionParser } from "cron-parser";
 import { STATE_DIR } from "../config.js";
-import { readJson, saveJson, isArrayOf, isPlainObject } from "./state.js";
+import { readJson, saveJson, isArrayOf, isPlainObject, uniqueByPrefix } from "./state.js";
 import { logger } from "../logger/index.js";
 
 export interface ScheduledJob {
@@ -67,10 +67,7 @@ export class Scheduler {
     this.jobs.push(job); this.save(); return { ...job };
   }
   edit(key: string, id: string, action: "pause" | "resume" | "delete"): void {
-    if (!/^[a-f0-9-]{8,36}$/i.test(id)) throw new Error("定时任务编号至少需要 8 位");
-    const matches = this.jobs.filter((job) => job.key === key && job.id.startsWith(id.toLowerCase()));
-    if (matches.length !== 1) throw new Error("定时任务不存在或编号不唯一");
-    const job = matches[0];
+    const job = uniqueByPrefix(this.jobs.filter((item) => item.key === key), id, (item) => item.id, "定时任务");
     if (this.active.has(job.id)) throw new Error("任务正在执行，请先 /stop；执行结束后再修改");
     if (action === "delete") this.jobs = this.jobs.filter((item) => item !== job);
     else {

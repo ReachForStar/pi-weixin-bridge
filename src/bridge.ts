@@ -42,6 +42,14 @@ class UserFacingError extends Error {
   }
 }
 
+/** 可安全展示给用户的错误分类：能归因于用户操作的错误携带 notice，其余统一折叠 */
+function userFacingNotice(error: unknown): string {
+  const classes = [DocumentConversionError, MediaDownloadError, MediaTooLargeError, CommandExecutionError, UserFacingError];
+  return classes.some((kind) => error instanceof kind)
+    ? (error as { notice: string }).notice
+    : "⚠️ 本次任务处理失败，请检查模型配置和服务日志后重试。";
+}
+
 /** typing ticket 缓存时长（过期后重新 getconfig 获取） */
 const TICKET_TTL_MS = 50 * 60 * 1000;
 
@@ -217,9 +225,7 @@ export class Bridge {
         await notifier.finish("⏹ 本次任务已停止。");
         return "stopped";
       }
-      await notifier.finish(error instanceof DocumentConversionError || error instanceof MediaDownloadError
-        || error instanceof MediaTooLargeError || error instanceof CommandExecutionError || error instanceof UserFacingError
-        ? error.notice : "⚠️ 本次任务处理失败，请检查模型配置和服务日志后重试。");
+      await notifier.finish(userFacingNotice(error));
       throw error;
     } finally {
       shutdownSignal.removeEventListener("abort", onAbort);

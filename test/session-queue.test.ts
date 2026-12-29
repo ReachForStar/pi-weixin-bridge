@@ -1,3 +1,4 @@
+import { tmpdir } from "node:os";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mkdirSync, mkdtempSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -7,7 +8,7 @@ afterEach(() => vi.unstubAllEnvs());
 describe("对话与重置使用同一队列", () => {
   it("中断的排队消息不阻断 /new，重启后仍使用新会话", async () => {
     mkdirSync("tmp", { recursive: true });
-    const root = resolve(mkdtempSync(join("tmp", "session-queue-")));
+    const root = resolve(mkdtempSync(join(tmpdir(), "session-queue-")));
     const workspace = join(root, "workspace");
     vi.stubEnv("PI_WEIXIN_STATE_DIR", root);
     vi.stubEnv("PI_WEIXIN_WORKSPACE", workspace);

@@ -60,9 +60,6 @@ export function isPidAlive(pid: number): boolean {
   }
 }
 
-export function readPidOrNull(file: string): number | null {
-  return readProcessId(file);
-}
 
 export function readRuntimeStatus(): { state: string; pid: number } | undefined {
   const file = join(DAEMON_DIR, "runtime.json");

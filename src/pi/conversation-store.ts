@@ -3,6 +3,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSy
 import { basename, join, resolve } from "node:path";
 import { SessionManager } from "@earendil-works/pi-coding-agent";
 import { STATE_DIR, WORKSPACE } from "../config.js";
+import { uniqueByPrefix } from "../features/state.js";
 import { logger } from "../logger/index.js";
 
 export class ConversationStore {
@@ -91,10 +92,8 @@ export class ConversationStore {
   }
 
   async resume(key: string, id: string): Promise<void> {
-    if (!/^[a-f0-9-]{8,36}$/i.test(id)) throw new Error("会话编号至少需要 8 位");
-    const matches = (await this.list(key)).filter((session) => session.id.startsWith(id.toLowerCase()));
-    if (matches.length !== 1) throw new Error("会话编号不存在或不唯一");
-    const session = SessionManager.open(matches[0].path, this.directory(key), this.workspace);
+    const match = uniqueByPrefix(await this.list(key), id, (session) => session.id, "会话");
+    const session = SessionManager.open(match.path, this.directory(key), this.workspace);
     const file = session.getSessionFile();
     if (!file) throw new Error("无法打开历史会话");
     const temporary = join(this.directory(key), `current-${randomUUID()}.tmp`);

@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-12-16
+updated: 2026-12-29
 ---
 
 # Wiki 索引
@@ -35,6 +35,7 @@ updated: 2026-12-16
 ## 规格 specs
 
 - [适配 pi 核心到 1.10.0](specs/pi-core-1-10-upgrade.md) — 问题陈述、验收标准、设计约束与验证方式。
+- [提速百倍、删减死代码与不变量固化](specs/speedup-prune-invariants.md) — 死代码清单、历史修复→属性映射、不变量证明方式与测试提速。
 
 ## 查询沉淀 queries
 

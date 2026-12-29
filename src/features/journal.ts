@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { ScopedState, isArrayOf, isPlainObject } from "./state.js";
+import { ScopedState, isArrayOf, isPlainObject, uniqueByPrefix } from "./state.js";
 import { logger } from "../logger/index.js";
 
 export interface TaskRecord {
@@ -77,9 +77,6 @@ export class TaskJournal {
     this.state.set(key, entries);
   }
   get(key: string, id: string): TaskRecord {
-    if (!/^[a-f0-9-]{8,36}$/i.test(id)) throw new Error("任务编号至少需要 8 位");
-    const matches = this.list(key).filter((item) => item.id.startsWith(id.toLowerCase()));
-    if (matches.length !== 1) throw new Error("任务编号不存在或不唯一");
-    return matches[0];
+    return uniqueByPrefix(this.list(key), id, (item) => item.id, "任务");
   }
 }

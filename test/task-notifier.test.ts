@@ -1,3 +1,4 @@
+import { tmpdir } from "node:os";
 import { describe, expect, it } from "vitest";
 import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { appendFile } from "node:fs/promises";
@@ -7,7 +8,7 @@ import { TaskNotifier } from "../src/message/task-notifier.js";
 
 function outputFile(): string {
   mkdirSync("tmp", { recursive: true });
-  return join(mkdtempSync(join("tmp", "notification-test-")), "messages.txt");
+  return join(mkdtempSync(join(tmpdir(), "notification-test-")), "messages.txt");
 }
 
 describe("任务通知生命周期", () => {

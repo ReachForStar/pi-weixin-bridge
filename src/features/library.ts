@@ -5,7 +5,7 @@ import { logger } from "../logger/index.js";
 import { basename, dirname, join } from "node:path";
 import MiniSearch from "minisearch";
 import { STATE_DIR } from "../config.js";
-import { ScopedState, scopeId, isArrayOf, isPlainObject } from "./state.js";
+import { ScopedState, scopeId, isArrayOf, isPlainObject, uniqueByPrefix } from "./state.js";
 
 /** 单文件索引上限与单次检索总预算（防止一次 /files find 读入过多内容） */
 const SEARCH_MAX_BYTES_PER_FILE = 2 * 1024 * 1024;
@@ -31,10 +31,7 @@ export class FileLibrary {
   }
   list(key: string): LibraryFile[] { return this.state.get(key); }
   get(key: string, id: string): LibraryFile {
-    if (!/^[a-f0-9-]{8,36}$/i.test(id)) throw new Error("文件编号至少需要 8 位");
-    const matches = this.list(key).filter((file) => file.id.startsWith(id.toLowerCase()));
-    if (matches.length !== 1) throw new Error("文件编号不存在或不唯一，请用 /files 查看");
-    return matches[0];
+    return uniqueByPrefix(this.list(key), id, (file) => file.id, "文件");
   }
   async add(key: string, file: { name: string; path: string }, workspace: string): Promise<LibraryFile> {
     const bytes = await readFile(file.path);

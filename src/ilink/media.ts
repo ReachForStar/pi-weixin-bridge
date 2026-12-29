@@ -321,8 +321,3 @@ export async function uploadImage(client: IlinkClient, filePath: string, toUserI
 export async function uploadFile(client: IlinkClient, filePath: string, toUserId: string, signal?: AbortSignal): Promise<UploadedInfo> {
   return uploadMedia(client, filePath, toUserId, UploadMediaType.FILE, signal);
 }
-
-/** 上传本地视频（uploadMedia 的 VIDEO 包装） */
-export async function uploadVideo(client: IlinkClient, filePath: string, toUserId: string): Promise<UploadedInfo> {
-  return uploadMedia(client, filePath, toUserId, UploadMediaType.VIDEO);
-}

@@ -21,7 +21,6 @@ import {
   DAEMON_DIR,
   isPidAlive,
   nextBackoffMs,
-  readPidOrNull,
   killProcessTree,
   LOG_ROTATE_BYTES,
   STOP_GRACE_MS,

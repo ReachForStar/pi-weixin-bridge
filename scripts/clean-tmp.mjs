@@ -13,6 +13,7 @@ const TEST_PREFIXES = [
   "conversation-test-", "document-test-", "feature-check-", "model-check-",
   "notification-test-", "pidcheck-", "piwx-media-", "piwx-wiz-", "queue-documents-",
   "session-queue-", "tool-check-", "wizard-", "orphan-stop-", "sup-graceful-", "sup-force-",
+  "bench-atomic-", "bench-fsync-", "bench-journal-", "bench-manual-", "prop-",
 ];
 
 let removed = 0;

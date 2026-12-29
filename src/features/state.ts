@@ -89,3 +89,11 @@ export function isArrayOf<T>(itemCheck: (value: unknown) => boolean): (value: un
 export function isPlainObject(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
+
+/** 编号短前缀匹配的唯一化取值：格式校验、前缀匹配、命中数校验全在一处 */
+export function uniqueByPrefix<T>(items: T[], id: string, getId: (item: T) => string, kind: string): T {
+  if (!/^[a-f0-9-]{8,36}$/i.test(id)) throw new Error(`${kind}编号至少需要 8 位`);
+  const matches = items.filter((item) => getId(item).startsWith(id.toLowerCase()));
+  if (matches.length !== 1) throw new Error(`${kind}编号不存在或不唯一`);
+  return matches[0];
+}

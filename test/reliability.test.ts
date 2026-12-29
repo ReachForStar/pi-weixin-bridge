@@ -1,3 +1,4 @@
+import { tmpdir } from "node:os";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createServer, type Server, type RequestListener } from "node:http";
 import { once, getEventListeners } from "node:events";
@@ -65,7 +66,7 @@ describe("真实网络与退出信号", () => {
       setTimeout(() => controller.abort(), 100);
     });
     mkdirSync("tmp", { recursive: true });
-    const directory = mkdtempSync(join("tmp", "bridge-reliability-"));
+    const directory = mkdtempSync(join(tmpdir(), "bridge-reliability-"));
     const bridge = new Bridge(new IlinkClient(url), new PiSessionManager(),
       new ContextStore(join(directory, "context.json")), "");
     const started = Date.now();
@@ -75,7 +76,7 @@ describe("真实网络与退出信号", () => {
 
   it("多轮重登等待不累积退出监听器", async () => {
     mkdirSync("tmp", { recursive: true });
-    vi.stubEnv("PI_WEIXIN_STATE_DIR", mkdtempSync(join("tmp", "account-reliability-")));
+    vi.stubEnv("PI_WEIXIN_STATE_DIR", mkdtempSync(join(tmpdir(), "account-reliability-")));
     vi.resetModules();
     const { waitForAccountChange } = await import("../src/account.js");
     const controller = new AbortController();

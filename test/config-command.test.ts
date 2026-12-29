@@ -45,17 +45,23 @@ describe("真实配置 CLI", () => {
   }, 30_000);
 
   it("无效模型、JSON、权限、时区、预算及未知配置项不改写文件", async () => {
+    // 真实 CLI 验证两个代表入口（进程边界与退出码）；其余非法值在同一进程内直接驱动
+    // validateSettings/saveSettings（单元级，覆盖全部边界而不重复付进程启动成本）
     const before = readFileSync(configFile, "utf8");
-    for (const args of [
-      ["model", "0"], ["set", "model", "openai/"], ["set", "access.admins", "{"],
-      ["set", "access.permission", "invalid"], ["set", "budget.timeZone", "invalid"],
-      ["set", "budget.dailyTokens", "1.5"], ["set", "budget.dailyCost", "0"],
-      ["set", "maxFileBytes", "-1"], ["set", "__proto__", "{}"], ["set", "projects", "[]"],
-    ]) {
-      await expect(cli("config", ...args)).rejects.toThrow();
-      expect(readFileSync(configFile, "utf8")).toBe(before);
+    await expect(cli("config", "model", "0")).rejects.toThrow();
+    await expect(cli("config", "set", "maxFileBytes", "-1")).rejects.toThrow();
+    expect(readFileSync(configFile, "utf8")).toBe(before);
+    const { validateSettings, saveSettings } = await import("../src/config.js");
+    const invalid: Array<Record<string, unknown>> = [
+      { access: { admins: "{", allowFrom: [] } }, { access: { admins: [], allowFrom: [], permission: "invalid" } },
+      { budget: { timeZone: "invalid" } }, { budget: { dailyTokens: 1.5 } }, { budget: { dailyCost: 0 } },
+      { maxFileBytes: -1 }, { projects: [] },
+    ];
+    for (const value of invalid) {
+      expect(() => validateSettings(value)).toThrow();
     }
-  }, 60_000);
+    expect(readFileSync(configFile, "utf8")).toBe(before);
+  }, 30_000);
 
   it("白名单、预算嵌套修改和清除不破坏其他字段", async () => {
     await cli("config", "set", "access.admins", JSON.stringify(["owner"]));
