@@ -246,11 +246,14 @@ describe("属性：确认超时与取消（历史修复：审批悬挂）", () =
   it("过期的确认编号不可再 resolve（反例：过期后仍放行）", async () => {
     const approvals = new Approvals(1);
     const pending = approvals.request("k", "操作", async () => {});
-    await delay(20);
+    // 先挂上断言再等待超时，否则 1ms 后的拒绝会先变成未处理拒绝
+    const rejected = expect(pending).rejects.toThrow("操作未获确认");
     const resolveVia = (approvals as unknown as { pending: Map<string, { key: string }> });
     const id = [...resolveVia.pending.entries()].find(([, item]) => item.key === "k")?.[0] ?? "";
+    expect(id).not.toBe("");
+    await delay(20);
     expect(approvals.resolve("k", id, true)).toBe(false);
-    await expect(pending).rejects.toThrow();
+    await rejected;
   });
 });
 
