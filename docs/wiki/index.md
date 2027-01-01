@@ -38,6 +38,7 @@ updated: 2027-01-01
 - [提速百倍、删减死代码与不变量固化](specs/speedup-prune-invariants.md) — 死代码清单、历史修复→属性映射、不变量证明方式与测试提速。
 - [适配 pi 核心到 1.12.0](specs/pi-core-1-12-upgrade.md) — 1.11.0/1.12.0 变更核对、退出收尾与 `@` 路径还原的验收与决策。
 - [发布 1.7.7 规格](specs/release-1-7-7.md) — 先适配 pi 1.12.0 再发布的范围、验收标准与决策。
+- [在线更新方法：微信 /update 与 update --check](specs/online-update.md) — 新增微信端在线更新入口与只检查模式的问题、验收与决策。
 
 ## 查询沉淀 queries
 
@@ -72,3 +73,4 @@ updated: 2027-01-01
 - [CI 未处理拒绝：过期确认编号属性测试](queries/ci-property-approval-unhandled.md) — 先等待后挂断言导致未处理拒绝；先挂断言并捕获真实编号。
 - [升级 pi 核心到 1.12.0](queries/pi-core-1-12-upgrade.md) — 1.11.0/1.12.0 变更核对、退出改用 ModelRuntime.dispose()、自定义工具还原 `@` 路径、审计结论。
 - [1.7.7 发布记录](queries/release-1-7-7.md) — pi 核心 1.12.0 适配与重发版、CI 三平台、npm 与 GitHub Release 实际结果。
+- [在线更新：微信 /update 与 update --check](queries/wechat-update-command.md) — 新增微信端在线更新入口与只检查模式，含更新助手双层 detach 与验收结果。
