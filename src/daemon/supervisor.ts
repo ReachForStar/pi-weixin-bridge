@@ -90,7 +90,7 @@ export async function runSupervisor(opts: SupervisorOptions = {}): Promise<void>
       cwd: PKG_ROOT,
       windowsHide: true,
       stdio: ["ignore", logFd, logFd],
-      env: { ...process.env, PI_WEIXIN_HEADLESS: "1" },
+      env: { ...process.env, PI_WEIXIN_HEADLESS: "1", PI_WEIXIN_SUPERVISED: "1" },
     });
     closeSync(logFd);
     // spawn 失败时 child.pid 为 undefined：不写 PID 文件（写 "0" 会被判定为损坏锁）

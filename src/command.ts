@@ -42,6 +42,7 @@ const HELP_TEXT = [
   '20. /schedule add {"prompt":"任务指令","at":"2026-10-01T09:00:00+08:00","timeZone":"Asia/Shanghai"} — 单次任务（使用未来日期）',
   "21. /approve <编号> — 同意当前操作；/reject <编号> 拒绝；确认超时不执行",
   "22. /daily — 今日已报告用量；/doctor — 只读本地诊断",
+  "23. /update — 检查并更新到 npm 最新版（仅管理员、后台 daemon 且为 npm 全局安装）；/update check 只检查",
   "",
   "权限：管理员可切换配置、创建定时任务和确认操作；白名单普通用户只读。文件回传限定当前项目目录。",
   "其他消息直接发给 pi 处理。",

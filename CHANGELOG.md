@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- 微信管理员命令 `/update`：在微信里检查并在线更新到 npm 最新版。先回复当前与最新版本，有新版本时由独立更新助手执行与 `pi-weixin-bridge update` 相同的流程（停后台 → npm 安装最新版 → 重启），回复送达后才启动助手，日志写入状态目录 `daemon/update.log`。仅在后台 daemon 运行且为 npm 全局安装时执行；前台运行、非全局安装或非管理员会得到明确提示。`/update check` 只检查不更新。
+- CLI 新增 `pi-weixin-bridge update --check`：只报告当前版本与 npm 最新版本，不安装也不停止后台。
+
 ## [1.7.7] - 2027-01-01
 
 ### Changed

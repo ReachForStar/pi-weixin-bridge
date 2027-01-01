@@ -59,6 +59,7 @@ pi-weixin-bridge stop        # stop the background daemon
 pi-weixin-bridge status      # show background daemon status (pm2 list style table: restarts / CPU / memory / uptime)
 pi-weixin-bridge daemon      # daemon management: start/stop/status/restart/logs/install-boot/uninstall-boot
 pi-weixin-bridge update      # update from npm and restart the daemon
+pi-weixin-bridge update --check  # only report current and latest npm versions; installs nothing and stops nothing
 pi-weixin-bridge uninstall   # uninstall (stop service, remove boot task & shortcuts, keep account)
 pi-weixin-bridge help        # help
 ```
@@ -72,6 +73,8 @@ npm uninstall -g pi-weixin-bridge
 ```
 
 GitHub hosts source and CI. Install released packages from npm. Updates stop the daemon before replacing the package; failed installs leave it stopped. Account and local settings remain after removal.
+
+Without a terminal, an admin can send `/update` from WeChat: the bot reports the current and latest npm versions, and when a newer version exists an independent update helper runs the same flow as `pi-weixin-bridge update` (stop daemon → install latest from npm → restart). The daemon recovers in about a minute; send `/status` afterwards to check the version. It is available only when the bridge runs as the background daemon and is a global npm install; foreground runs or non-global installs get the terminal command instead. `/update check` only reports and changes nothing. The helper logs to `daemon/update.log` in the state directory; if the install fails the daemon stays stopped, and `pi-weixin-bridge update` in a terminal retries it.
 
 ### Background daemon deployment (built-in, recommended)
 
@@ -257,7 +260,7 @@ Minimal example: [examples/echo-bot.ts](examples/echo-bot.ts).
 - ✅ Inbound media: image (decrypt → pi vision), voice (server-side speech-to-text), file/video (decrypt to disk → report path)
 - ✅ Outbound media: image/file/video uploaded to CDN and sent (`send_weixin_image` tool + builder)
 - ✅ Long-text chunked sending (markdown chunking, avoids WeChat single-message length limit)
-- ✅ Slash commands (`/help` `/status` `/new` `/model` `/skill` `/mcp` `/reload` `/usage` `/stop` `/ping`), unknown commands fall through to pi
+- ✅ Slash commands (`/help` `/status` `/new` `/model` `/skill` `/mcp` `/reload` `/usage` `/stop` `/update` `/ping`), unknown commands fall through to pi
 - ✅ Built-in background daemon (auto-restart on crash + log rotation + start-on-boot, zero third-party deps; Windows scheduled task / macOS LaunchAgent / Linux systemd user service)
 - ✅ Cross-platform (Windows / Linux / macOS), install wizard with interactive path selection + credentials permission hardening (POSIX 700/600)
 - ✅ Corrupt state files degrade instead of crashing: invalid JSON (syntax or shape) is quarantined as `.corrupt-*` backup and restarted empty — covers task records, documents, schedules and session indexes
@@ -300,6 +303,8 @@ Additional commands: /sessions, /resume, /rename, /export, /files, /files find, 
 | `/reload` | reload model config (models.json changes apply immediately, re-applied to existing sessions) |
 | `/usage` | current conversation usage (messages / tool calls / tokens / cost / context; tokens & cost show 0 with a note when the model service doesn't report usage) |
 | `/stop` | stop the task in progress |
+| `/update` | check and update online to the latest npm version (admin only, background daemon and global npm install; stops the daemon, installs the latest version and restarts) |
+| `/update check` | only report the current and latest npm versions; installs nothing and stops nothing |
 | `/ping` | liveness check |
 
 > Command replies use markdown list formatting (WeChat renders markdown; a single newline is folded into a space, only list items are hard breaks).

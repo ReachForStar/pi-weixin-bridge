@@ -8,6 +8,7 @@ import { Scheduler } from "./scheduler.js";
 import type { PiSessionManager } from "../pi/sessions.js";
 import { configuredModels } from "../models.js";
 import { prepareInboundDocuments, DocumentConversionError } from "../message/documents.js";
+import { checkForUpdate, isGlobalInstall, spawnUpdateWorker, type UpdateStatus } from "../update.js";
 
 const taskStates = { running: "处理中", completed: "已完成", failed: "失败", stopped: "已停止", interrupted: "重启中断" };
 
@@ -18,13 +19,29 @@ export interface FeatureContext {
   send: (text: string) => Promise<void>;
   sendFile: (path: string) => Promise<void>;
 }
+
+/** 在线更新的外部依赖；测试注入桩以避免网络、npm 与真实子进程 */
+export interface UpdateDeps {
+  checkForUpdate: () => Promise<UpdateStatus>;
+  spawnUpdateWorker: () => void;
+  isGlobalInstall: () => boolean;
+}
+
 export class Features {
   readonly policy = new Policy();
   readonly approvals = new Approvals();
   readonly library = new FileLibrary();
   readonly journal = new TaskJournal();
   readonly scheduler = new Scheduler();
-  constructor(private readonly pi: PiSessionManager, readonly account: string) {}
+  private readonly updateDeps: UpdateDeps;
+  constructor(private readonly pi: PiSessionManager, readonly account: string, updateDeps: Partial<UpdateDeps> = {}) {
+    this.updateDeps = {
+      checkForUpdate: () => checkForUpdate(),
+      spawnUpdateWorker: () => spawnUpdateWorker(),
+      isGlobalInstall: () => isGlobalInstall(),
+      ...updateDeps,
+    };
+  }
 
   async filePath(ctx: FeatureContext, path: string): Promise<string> {
     if (this.policy.profile(ctx.key, ctx.user).permission === "read-only") throw new Error("只读用户不能发送本地文件");
@@ -63,7 +80,7 @@ export class Features {
     return notes;
   }
 
-  async command(text: string, ctx: FeatureContext): Promise<{ reply?: string; prompt?: string } | null> {
+  async command(text: string, ctx: FeatureContext): Promise<{ reply?: string; prompt?: string; afterSend?: () => void } | null> {
     const parts = text.trim().split(/\s+/);
     const command = parts[0].toLowerCase();
     const argument = text.trim().slice(parts[0].length).trim();
@@ -170,6 +187,23 @@ export class Features {
           timeZone: (input.timeZone as string | undefined) ?? "Asia/Shanghai",
           project: this.policy.profile(ctx.key, ctx.user).name });
         return { reply: `已创建定时任务 ${job.id.slice(0, 8)}。投递依赖有效微信上下文，失败会暂停并记录原因；/schedule 查看。` };
+      }
+      case "/update": {
+        if (!admin) throw new Error("此操作仅管理员可用");
+        const status = await this.updateDeps.checkForUpdate();
+        const head = `当前版本 v${status.current}，npm 最新 v${status.latest}。`;
+        if (argument.toLowerCase() === "check") return { reply: `${head}${status.updateAvailable ? `有新版本，发送 /update 开始更新。` : "已是最新版本。"}` };
+        if (!status.updateAvailable) return { reply: `${head}已是最新版本，无需更新。` };
+        if (process.env.PI_WEIXIN_SUPERVISED !== "1") {
+          return { reply: `${head}发现新版本 v${status.latest}，但当前不是后台 daemon 运行，无法自动重启；请在终端运行 pi-weixin-bridge update。` };
+        }
+        if (!this.updateDeps.isGlobalInstall()) {
+          return { reply: `${head}发现新版本 v${status.latest}，但当前不是 npm 全局安装，请在终端运行 npm install -g pi-weixin-bridge@latest，完成后运行 pi-weixin-bridge daemon restart。` };
+        }
+        return {
+          reply: `${head}发现新版本 v${status.latest}，开始更新：先停止后台、安装最新版并重启，期间会短暂离线（约 1 分钟）。完成后发送 /status 查看版本；若未恢复，请在终端运行 pi-weixin-bridge update 或查看 daemon/update.log。`,
+          afterSend: () => this.updateDeps.spawnUpdateWorker(),
+        };
       }
       default: return null;
     }

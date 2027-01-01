@@ -255,7 +255,7 @@ export class Bridge {
         await this.client.sendMessage(buildFileMessage(uploaded, basename(checked), { to: from, contextToken }));
       } };
     const name = text.trim().split(/\s+/)[0].toLowerCase();
-    if (!["/approve", "/reject", "/stop", "/cancel", "/tasks", "/ping", "/help", "/status", "/usage", "/history", "/result", "/daily", "/doctor", "/project"].includes(name)) this.pi.configure(key, this.features.policy.profile(key, from));
+    if (!["/approve", "/reject", "/stop", "/cancel", "/tasks", "/ping", "/help", "/status", "/usage", "/history", "/result", "/daily", "/doctor", "/project", "/update"].includes(name)) this.pi.configure(key, this.features.policy.profile(key, from));
     if (!this.features.policy.identity(from).admin && ["/reload", "/mcp", "/skill"].includes(name)) throw new UserFacingError("此命令仅管理员可用");
     let featureReply;
     try { featureReply = await this.features.command(text, ctx); }
@@ -266,6 +266,10 @@ export class Bridge {
     if (featureReply?.reply !== undefined) {
       notifier.markReplied();
       await sendText(featureReply.reply);
+      // 更新必须在回复送达之后才启动助手：助手会停止本进程所在的后台，并替换正在运行的包
+      if (featureReply.afterSend) {
+        try { featureReply.afterSend(); } catch (error) { logger.warn(`[cmd] 更新助手启动失败：${String(error)}`); }
+      }
       return;
     }
     if (featureReply?.prompt) text = featureReply.prompt;

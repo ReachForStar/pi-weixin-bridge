@@ -24,6 +24,7 @@ import { installBootTask, uninstallBootTask } from "./daemon/boot.js";
 import { runSupervisor } from "./daemon/supervisor.js";
 import { procStats, renderStatusTable, type StatusRow } from "./daemon/procs.js";
 import { npmCommand } from "./npm-command.js";
+import { checkForUpdate, globalInstallProblem } from "./update.js";
 
 // 包根目录用于定位随 npm 分发的系统适配脚本。
 const PKG_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -43,6 +44,7 @@ function printHelp(): void {
   status          查看后台 daemon 状态
   daemon          后台 daemon 管理（见 daemon help）
   update          从 npm 安装最新版本并重启后台（需已通过 npm 全局安装）
+  update --check  只检查当前版本与 npm 最新版本，不安装也不停止后台
   uninstall       卸载：停止服务、移除自启与快捷方式（保留账号凭据）
   help            显示本帮助
 
@@ -267,15 +269,17 @@ async function uninstall(): Promise<void> {
 }
 
 /** 使用 npm 分发版本，更新前停止后台以避免正在运行的源码被替换。 */
-async function update(): Promise<void> {
-  const npm = npmCommand();
-  const rootResult = spawnSync(process.execPath, [npm, "root", "-g"], { encoding: "utf8", timeout: 30_000, windowsHide: true });
-  if (rootResult.error || rootResult.status !== 0) throw new Error("无法获取 npm 全局安装目录，请检查 npm 是否可用");
-  const globalRoot = rootResult.stdout.trim();
-  const norm = (path: string) => path.replace(/\\/g, "/").replace(/\/$/, "").toLowerCase();
-  if (!globalRoot || !norm(PKG_ROOT).startsWith(norm(globalRoot) + "/")) {
-    throw new Error("请先运行 npm install -g pi-weixin-bridge，再使用全局命令 update");
+async function update(args: string[] = []): Promise<void> {
+  if (args.includes("--check")) {
+    const status = await checkForUpdate();
+    console.log(status.updateAvailable
+      ? `当前版本 v${status.current}，npm 最新 v${status.latest}：有新版本。\n运行 pi-weixin-bridge update 更新（会停止后台、安装最新版并重启；微信管理员也可发送 /update）。`
+      : `当前版本 v${status.current}，npm 最新 v${status.latest}：已是最新版本。`);
+    return;
   }
+  const npm = npmCommand();
+  const problem = globalInstallProblem();
+  if (problem) throw new Error(problem);
   console.log("停止后台并从 npm 更新到最新版");
   await stopDaemon();
   const result = spawnSync(process.execPath, [npm, "install", "-g", "pi-weixin-bridge@latest"], {
@@ -371,7 +375,7 @@ export async function runCli(args: string[]): Promise<void> {
       await uninstall();
       break;
     case "update":
-      await update();
+      await update(args.slice(1));
       break;
     case "help":
     case "--help":

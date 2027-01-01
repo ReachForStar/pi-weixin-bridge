@@ -59,6 +59,7 @@ pi-weixin-bridge stop        # 停止后台 daemon
 pi-weixin-bridge status      # 查看后台 daemon 状态（pm2 list 风格表格：重启次数 / CPU / 内存 / 运行时长）
 pi-weixin-bridge daemon      # daemon 管理：start/stop/status/restart/logs/install-boot/uninstall-boot
 pi-weixin-bridge update      # 从 npm 更新最新版并重启后台
+pi-weixin-bridge update --check  # 只检查当前版本与 npm 最新版本，不安装也不停止后台
 pi-weixin-bridge uninstall   # 卸载（停服务、删自启与快捷方式，保留账号）
 pi-weixin-bridge help        # 帮助
 ```
@@ -78,6 +79,8 @@ npm uninstall -g pi-weixin-bridge
 ```
 
 GitHub 保存源码和 CI，用户安装与升级统一使用 npm 上已发布的包。账号与本地配置在卸载后保留。更新前停止后台，npm 安装失败时保持停止并明确提示；重新安装成功后运行 daemon start。
+
+不在终端时，管理员可在微信发送 `/update` 在线更新：先回复当前版本与 npm 最新版本，有新版本时由独立更新助手执行与 `pi-weixin-bridge update` 相同的流程（停后台 → npm 安装最新版 → 重启），约 1 分钟后恢复，完成后发送 `/status` 查看版本。仅在后台 daemon 运行且为 npm 全局安装时可用；前台运行或非全局安装会改为提示终端命令。`/update check` 只检查不更新。更新日志写入状态目录 `daemon/update.log`；更新失败时后台保持停止，需在终端运行 `pi-weixin-bridge update` 重试。
 
 ### 后台 daemon 常驻部署（内置，默认推荐）
 
@@ -281,7 +284,7 @@ test/                 # 单元测试（vitest，含 pid-lock 14 例）
 - ✅ 长文本分块发送（markdown 分块，避免超出微信单条长度）
 - ✅ 分级日志 + 错误分类（网络/鉴权/协议）+ 鉴权失效自动重登
 - ✅ context_token / typing ticket 持久化（重启恢复）
-- ✅ 斜杠命令（基本命令：`/help` / `/status` / `/new` / `/model` / `/skill` / `/mcp` / `/reload` / `/usage` / `/stop` / `/ping`），未知命令交由 pi
+- ✅ 斜杠命令（基本命令：`/help` / `/status` / `/new` / `/model` / `/skill` / `/mcp` / `/reload` / `/usage` / `/stop` / `/update` / `/ping`），未知命令交由 pi
 - ✅ 内置后台 daemon（崩溃自动重启 + 日志轮转 + 开机自启，零第三方依赖；Windows 计划任务 / macOS LaunchAgent / Linux systemd 用户服务）
 - ✅ 跨平台（Windows / Linux / macOS），安装向导交互式选择保存路径 + 凭据权限加固（POSIX 700/600）
 - ✅ 状态文件损坏只降级不瘫痪：JSON 语法或结构非法自动隔离 `.corrupt-*` 备份并按空数据运行，覆盖任务记录、资料、定时任务与会话索引
@@ -328,6 +331,8 @@ test/                 # 单元测试（vitest，含 pid-lock 14 例）
 | `/stop` | 停止当前对话的任务和等待中的消息，包含附件下载、格式转换与模型处理 |
 | `/tasks` | 查看当前对话的任务编号、处理状态、耗时和消息摘要 |
 | `/cancel <任务编号>` | 单独取消指定任务，其余消息继续；编号来自 `/tasks` |
+| `/update` | 检查并在线更新到 npm 最新版（仅管理员、后台 daemon 且为 npm 全局安装；先停后台、安装最新版再重启） |
+| `/update check` | 只报告当前版本与 npm 最新版本，不安装也不停止后台 |
 | `/ping` | 服务存活检查 |
 
 > 命令回复统一用 markdown 列表格式（微信端按 markdown 渲染；单换行会被折成空格，列表项才是硬换行）。
