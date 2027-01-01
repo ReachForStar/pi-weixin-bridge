@@ -1,4 +1,4 @@
-import { beforeAll, afterAll, describe, it, expect } from "vitest";
+import { beforeAll, afterAll, describe, it, expect, vi } from "vitest";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { ModelRuntime, type AgentSession } from "@earendil-works/pi-coding-agent";
@@ -62,6 +62,30 @@ describe("真实 SDK 工具权限与导出", () => {
       expect(readFileSync(path, "utf8")).toContain("<!DOCTYPE html>");
       expect(sdk.sessionManager.getSessionId()).toBe(original);
     } finally { manager.dispose(); }
+  });
+  it("自定义发文件工具还原模型带的 @ 路径前缀，其余路径原样传递", async () => {
+    const { manager, sdk } = await session("full");
+    try {
+      const sent: string[] = [];
+      const contexts = (manager as unknown as { replyContexts: Map<string, { sendImage: (path: string) => Promise<void>; sendFile: (path: string) => Promise<void> }> }).replyContexts;
+      contexts.set("full", { sendImage: async (path) => { sent.push(`image:${path}`); }, sendFile: async (path) => { sent.push(`file:${path}`); } });
+      const fileTool = sdk.getToolDefinition("send_weixin_file");
+      const imageTool = sdk.getToolDefinition("send_weixin_image");
+      expect(fileTool && imageTool).toBeTruthy();
+      await fileTool!.execute("at-file", { path: "@报告.pdf" }, undefined, undefined, undefined as never);
+      await fileTool!.execute("plain-file", { path: "docs/报告.pdf" }, undefined, undefined, undefined as never);
+      await imageTool!.execute("at-image", { path: "@图.png" }, undefined, undefined, undefined as never);
+      expect(sent).toEqual(["file:报告.pdf", "file:docs/报告.pdf", "image:图.png"]);
+    } finally { manager.dispose(); }
+  });
+  it("退出前停用模型运行时，未初始化时也安全", async () => {
+    await expect(new PiSessionManager().retireRuntime()).resolves.toBeUndefined();
+    const runtime = await ModelRuntime.create();
+    const dispose = vi.spyOn(runtime, "dispose");
+    const manager = new PiSessionManager();
+    await manager.init(runtime);
+    await manager.retireRuntime();
+    expect(dispose).toHaveBeenCalledTimes(1);
   });
   it("白名单与只读角色阻止越权，损坏访问配置拒绝读取", async () => {
     const { saveSettings, CONFIG_FILE, loadSettings } = await import("../src/config.js");

@@ -4,10 +4,20 @@
 
 ## [Unreleased]
 
+## [1.7.7] - 2027-01-01
+
 ### Changed
 
-- 升级 pi 核心 `@earendil-works/pi-coding-agent` 1.6.1 → 1.10.0：核对 1.7.0–1.10.0 破坏性变更，桥接接口无需改动；`SessionManager.open()` 始终显式传入 `sessionDir`，`bindExtensions({})` 补调经实测仍需保留，退出路径继续等待 `settleCredentialWrites()`。
-- 依赖链继续使用 `undici@8.12.4`；`npm audit --omit=dev` 报告 pi 固定依赖 `minimatch@11.0.9` 与 `semver@7.8.5` 的 3 项上游公告（1 low、2 moderate），完整审计 10 项（含开发依赖）。
+- 升级 pi 核心 `@earendil-works/pi-coding-agent` 1.10.0 → 1.12.0（经过 1.11.0，两个版本均无 Breaking Changes）。继承上游改进：`models.json` 可用 `type` 声明决策与图像模型；新增 Claude Opus 5.6 / Sonnet 5.6、Gemini Helium 等模型；长会话与长提示词的渲染提速；Markdown 文件路径变为可点击链接；文件工具按原样保留路径前的 `@` 和 Unicode 空格。`bindExtensions({})` 补调经实测仍需保留。
+- 退出时改用 SDK 1.11.0 新增的 `ModelRuntime.dispose()`：先停止后台模型目录刷新与鉴权解析，不再发起新的 OAuth 刷新，再等待已开始的凭据写入落盘（此前只等写入完成）。
+- `send_weixin_image` 与 `send_weixin_file` 还原模型放在路径前的 `@`：SDK 1.11.0 起内置工具不再替自定义工具剥离 `@`，路径原样传入，桥接工具自行处理。
+- 精简内部实现：删除实测零调用的死代码（未接通的视频消息构建与上传、未被使用的 markdown 工具函数、重复的路径与 PID 读取辅助），合并重复的短前缀匹配、回复封套与错误分类逻辑。命令、协议与消息行为不变。
+- 测试补充属性测试与不变量用例，覆盖状态读取降级、定时任务取消、附件上限、任务队列串行、文本分块等历史修复类别；全量测试耗时由约 45 秒降至约 17 秒。
+- 依赖链继续使用 `undici@8.12.4`；pi 核心固定的 `semver` 升到 `7.8.6`，修复版本范围解析的 moderate ReDoS 公告（GHSA-rfgr-cjwv-66j6）。`npm audit --omit=dev` 报告 pi 固定依赖 `minimatch@11.0.13` 的 2 项 moderate 上游公告，完整审计 12 项（含开发依赖）。
+
+### Fixed
+
+- 修正过期确认编号属性测试：在超时前捕获真实确认编号并挂上拒绝断言。原用例在过期清理后取编号得到空串而空过，且等待期间超时拒绝无人处理，导致 vitest 报未处理拒绝、CI 三平台测试失败。
 
 ## [1.7.6] - 2026-11-27
 

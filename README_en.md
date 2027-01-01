@@ -320,7 +320,7 @@ npm test            # unit tests (vitest; pretest cleans leftover test temp dirs
 npm run build       # build to dist/
 ```
 
-Dependency notes: `tsx` is a runtime dependency (the npm bin entry runs TS sources directly through it, no build step); `fast-xml-parser` is test-only and lives in devDependencies. pi-coding-agent 1.10.0 still brings `undici@8.12.4`, so the previously recorded `undici@8.10.2` audit finding is resolved; `npm audit --omit=dev` currently reports 3 upstream advisories (1 low, 2 moderate) for its pinned `minimatch@11.0.9` and `semver@7.8.5`, pending an upstream dependency bump.
+Dependency notes: `tsx` is a runtime dependency (the npm bin entry runs TS sources directly through it, no build step); `fast-xml-parser` is test-only and lives in devDependencies. pi-coding-agent 1.12.0 still brings `undici@8.12.4`, so the previously recorded `undici@8.10.2` audit finding is resolved; its pinned `semver` is now `7.8.6`, clearing the `semver@7.8.5` advisories. `npm audit --omit=dev` currently reports 2 moderate upstream advisories for its pinned `minimatch@11.0.13`, pending an upstream dependency bump.
 
 CI runs typecheck + tests + build on push / PR (Node 22 across ubuntu / windows / macos). A push to `main` publishes to npm and creates a GitHub Release only when the `package.json` version changes and all checks pass; PRs and version-unchanged pushes never publish. The maintainer confirms the version, CHANGELOG and verification results before pushing. Already-published npm versions are skipped, missing Releases can be backfilled.
 

@@ -36,6 +36,11 @@ export interface ReplyContext {
   approve?: (description: string, signal?: AbortSignal) => Promise<void>;
 }
 
+/** pi 1.11.0 起内置工具不再剥掉路径前的 `@`，自定义路径工具需自行还原模型带的 `@` 前缀 */
+function stripAtPrefix(path: string): string {
+  return path.startsWith("@") ? path.slice(1) : path;
+}
+
 export interface ChatOptions {
   /** 入站图片（base64），供 pi 视觉理解 */
   images?: Array<{ mimeType: string; data: string }>;
@@ -256,9 +261,10 @@ export class PiSessionManager {
         if (!ctx) {
           return { content: [{ type: "text", text: "当前无回复上下文，无法发送" }], details: {} };
         }
+        const path = stripAtPrefix(params.path);
         try {
-          await ctx.sendImage(params.path);
-          return { content: [{ type: "text", text: `图片已发送：${params.path}` }], details: {} };
+          await ctx.sendImage(path);
+          return { content: [{ type: "text", text: `图片已发送：${path}` }], details: {} };
         } catch (err) {
           return {
             content: [{ type: "text", text: `图片发送失败：${String(err)}` }],
@@ -277,7 +283,7 @@ export class PiSessionManager {
       execute: async (_id, params: { path: string }) => {
         const ctx = this.replyContexts.get(key);
         if (!ctx?.sendFile) throw new Error("当前无法发送微信文件");
-        await ctx.sendFile(params.path);
+        await ctx.sendFile(stripAtPrefix(params.path));
         return { content: [{ type: "text", text: "文件已发送到当前微信对话" }], details: {} };
       } });
   }
@@ -510,9 +516,12 @@ export class PiSessionManager {
     return latest.trim();
   }
 
-  /** 退出前等待 SDK 凭据写入完成：后台刷新轮换的 OAuth 令牌未落盘会丢失 */
-  async settleCredentialWrites(): Promise<void> {
-    await this.modelRuntime?.settleCredentialWrites();
+  /**
+   * 退出前停用共享模型运行时：停止后台目录刷新与鉴权解析，不再发起新的 OAuth 令牌刷新，
+   * 并等待已开始的凭据写入落盘（未落盘会丢失轮换后的令牌）。SDK 1.11.0 起由 dispose() 统一承担。
+   */
+  async retireRuntime(): Promise<void> {
+    await this.modelRuntime?.dispose();
   }
 
   dispose(): void {
