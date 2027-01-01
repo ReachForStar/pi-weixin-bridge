@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [1.8.0] - 2027-01-01
+
 ### Added
 
 - 命令行别名 `pwb`：`package.json` 的 `bin` 同时提供 `pwb` 与完整名 `pi-weixin-bridge`（指向同一入口），帮助、提示语与 README 示例改用 `pwb`。npm 包名、配置目录 `~/.pi-weixin-bridge`、计划任务名与快捷方式文件名不变，旧命令仍可用。
