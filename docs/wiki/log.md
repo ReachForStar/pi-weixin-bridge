@@ -274,3 +274,11 @@ PR #3（fork）把 pi-coding-agent 0.82.0 升到 1.4.0，冲突只在 `package-l
 ## [2027-01-01] fix | 修复 CI 属性测试未处理拒绝
 
 提交 `29ec682` 的 CI 三平台 Unit tests 均以退出码 1 结束：211 项测试通过但 vitest 报 1 个未处理拒绝。根因是 `test/properties.test.ts` 的过期确认用例用 1ms 超时的 `Approvals`，先 `await delay(20)` 后才挂 `rejects` 断言，超时拒绝在等待期间无人处理；原用例还在过期清理后取编号，得到空串而必然通过。改为请求后立即挂拒绝断言并同步捕获真实编号，再等待过期验证不可 resolve。复现后验证：该文件 19 通过 0 错误；typecheck、build 通过；`npm test` 30 文件通过 + 1 跳过，211 通过 + 7 跳过。顺带处理体检项：更新[桥接运行可靠性](entities/bridge-reliability.md)变更记录、[规格](specs/speedup-prune-invariants.md)验证记录，[Windows 全局更新 EBUSY](queries/npm-global-install-ebusy.md) 结论已验证转 active。见 [CI 未处理拒绝](queries/ci-property-approval-unhandled.md)。
+
+## [2027-01-01] chore | 升级 pi 核心到 1.12.0
+
+用户指出上游 pi 已更新，先适配再发布。`@earendil-works/pi-coding-agent` 由 1.10.0 升到 npm 最新 1.12.0（经过 1.11.0），两版均无 Breaking Changes 段，但普通条目里有两处影响桥接：新增 `ModelRuntime.dispose()`（停目录刷新与鉴权解析、不再发起新 OAuth 刷新并等已开始的凭据写入），内置文件工具不再剥掉路径前的 `@` 且删除了 `stripAtPrefix` 选项。适配：`settleCredentialWrites()` 改为 `retireRuntime()` 调用 `dispose()`；`send_weixin_image`/`send_weixin_file` 自行还原 `@` 前缀；新增两条真实 SDK 测试。核对 pi-ai `getModels()` 只含 chat 模型，桥接模型列表不受 `models.json` 新增 `type: classifier/image` 影响。验证：typecheck、build 通过，213 通过 + 7 跳过；`session_start` 未绑定 0、`bindExtensions({})` 后 1（`startup`）；真实 `src/index.ts` 后台启动后 SIGTERM 按「收到退出信号，正在停止... → 已退出。」结束。锁文件 305 条 `resolved` 全为 `registry.npmjs.org`，`undici` 8.12.4、`semver` 7.8.6、`minimatch` 11.0.13。审计：生产链 2 项 moderate（minimatch 上游公告），完整 12 项（7 moderate、2 high、3 critical）其余在开发依赖。见 [升级 pi 核心到 1.12.0](queries/pi-core-1-12-upgrade.md) 与 [规格](specs/pi-core-1-12-upgrade.md)。
+
+## [2027-01-01] release | 发布 1.7.7
+
+版本号 1.7.6 → 1.7.7，内容为 1.7.6 后的全部未发布改动（pi 核心升到 1.12.0 与两处适配、死代码删除与等价收敛、属性测试与不变量用例、测试提速 62%、过期确认属性测试修复）。提交 `898568d` 推送 main 触发发布，CI 53155117498 的 ubuntu/macos/windows-2022 check 与 publish 全部 success；registry `version`/`latest` 均为 1.7.7，tarball HTTP 200 且 `package.json` 为 1.7.7、依赖 pi 1.12.0；Release v1.7.7 非草稿、非预发布，指向 `898568d`，正文与 CHANGELOG 1.7.7 段一致。本地 typecheck、build 通过，213 通过 + 7 跳过；`npm pack` 57 个条目、137.0 kB，不含 test/tmp/docs。见 [1.7.7 发布记录](queries/release-1-7-7.md) 与 [发布 1.7.7 规格](specs/release-1-7-7.md)。

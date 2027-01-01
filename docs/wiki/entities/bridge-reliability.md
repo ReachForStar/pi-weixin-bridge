@@ -18,7 +18,7 @@ status: active
 - `src/ilink/client.ts`：post/get 的超时保护覆盖 fetch 和响应正文读取，响应正文网络错误进入现有错误分类；已中断的外部信号立即传递。get 与扫码状态轮询接受外部信号。
 - `src/ilink/login.ts`：二维码获取、状态轮询、过期刷新、配对码输入和轮询间隔都接受退出信号；输入等待被关闭时以 AbortError 结束；配对码输入受剩余登录时间约束并拒绝空值。
 - `src/ilink/media.ts`：附件生效上限取配置值与 64MiB 服务器硬上限的较小值，图片、文件、视频超限统一抛 MediaTooLargeError（含实际大小与生效上限）。
-- `src/index.ts`：首次退出信号优雅停止并启动 30 秒兜底看门狗；再次收到信号立即退出（SIGINT 130 / SIGTERM 143）；退出时先等 pi SDK 凭据写入落盘再释放会话。
+- `src/index.ts`：首次退出信号优雅停止并启动 30 秒兜底看门狗；再次收到信号立即退出（SIGINT 130 / SIGTERM 143）；退出时先调 `retireRuntime()`（SDK `ModelRuntime.dispose()`，停止新刷新并等凭据写入落盘）再释放会话。
 - `src/message/markdown.ts`：chunkText 要求 maxLen 为至少 2 的安全整数，以 UTF-16 单元限制块长度，同时保持合法代理对完整。
 - `test/reliability.test.ts`：使用真实本地 HTTP 连接验证挂起正文、扫码轮询中断与退出等待，不替换网络函数。
 
@@ -27,6 +27,8 @@ status: active
 依赖 Node 标准库、iLink 客户端和 pi 会话管理器；不新增第三方依赖。
 
 ## 重要变更记录
+
+2027-01-01：适配 pi SDK 1.12.0。退出收尾由 `settleCredentialWrites()` 改为 `retireRuntime()` 调用新增的 `ModelRuntime.dispose()`，停止新 OAuth 刷新并等待已开始的写入；`send_weixin_image`、`send_weixin_file` 还原模型放在路径前的 `@`（1.11.0 起 SDK 不再替自定义工具剥离）。验证：typecheck、build 通过，213 项测试通过、7 项按平台跳过；真实 `src/index.ts` 后台启动后 SIGTERM 按「收到退出信号，正在停止... → 已退出。」结束；`session_start` 补调实测仍需保留。见 [升级 pi 核心到 1.12.0](../queries/pi-core-1-12-upgrade.md)。
 
 2026-12-29：死代码删除与等价收敛，失败通知的错误分类收敛为 `userFacingNotice`，行为不变；新增属性测试与不变量测试。2027-01-01 修正属性测试中未处理拒绝后，typecheck、build 通过，211 项测试通过、7 项按平台跳过。见 [提速百倍、删减死代码与不变量固化](../specs/speedup-prune-invariants.md) 与 [CI 未处理拒绝](../queries/ci-property-approval-unhandled.md)。
 

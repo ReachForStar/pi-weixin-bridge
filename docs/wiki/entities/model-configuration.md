@@ -3,7 +3,7 @@ title: 供应方读取与会话模型配置
 type: entity
 tags: [模型, 安装, 配置]
 created: 2026-09-30
-updated: 2026-12-16
+updated: 2027-01-01
 status: active
 ---
 
@@ -23,7 +23,7 @@ status: active
 
 ## 上下游依赖
 
-复用 pi SDK 1.10.0 的模型和鉴权接口：`getAgentDir`、`ModelRuntime` 的读取与刷新调用方式与 1.4.0 一致，无需改动业务逻辑。默认目录为 ~/.pi/agent，PI_CODING_AGENT_DIR 可覆盖；PI_WEIXIN_MODEL 优先于 config.json 的安装默认值。不向外部服务探测模型可用性，鉴权与网络是否可用以实际任务为准。SDK 1.10.0 仍要求 Node ≥22.19.0，`engines.node` 已同步。退出时 `PiSessionManager.settleCredentialWrites()` 转发 SDK 的 `settleCredentialWrites()`，等待后台刷新轮换的 OAuth 令牌写入磁盘，见[升级 pi 核心到 1.6.1](../queries/pi-core-1-6-1-upgrade.md)与[升级 pi 核心到 1.10.0](../queries/pi-core-1-10-upgrade.md)。
+复用 pi SDK 1.12.0 的模型和鉴权接口：`getAgentDir`、`ModelRuntime` 的读取与刷新调用方式与 1.4.0 一致，无需改动业务逻辑。默认目录为 ~/.pi/agent，PI_CODING_AGENT_DIR 可覆盖；PI_WEIXIN_MODEL 优先于 config.json 的安装默认值。不向外部服务探测模型可用性，鉴权与网络是否可用以实际任务为准。SDK 1.12.0 仍要求 Node ≥22.19.0，`engines.node` 已同步。`configuredModels()` 与 `resolveModel()` 使用只含 chat 模型的 `getModels(provider)` / `getModel(provider, id)`，1.11.0 起 `models.json` 新增的 `type: classifier/image` 模型不会进入聊天模型列表。退出时 `PiSessionManager.retireRuntime()` 调用 SDK 1.11.0 新增的 `ModelRuntime.dispose()`，停止后台目录刷新与鉴权解析、不再发起新的 OAuth 刷新，并等待已开始的凭据写入落盘，见[升级 pi 核心到 1.6.1](../queries/pi-core-1-6-1-upgrade.md)、[升级 pi 核心到 1.10.0](../queries/pi-core-1-10-upgrade.md)与[升级 pi 核心到 1.12.0](../queries/pi-core-1-12-upgrade.md)。
 
 ## 重要变更记录
 

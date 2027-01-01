@@ -36,6 +36,8 @@ updated: 2027-01-01
 
 - [适配 pi 核心到 1.10.0](specs/pi-core-1-10-upgrade.md) — 问题陈述、验收标准、设计约束与验证方式。
 - [提速百倍、删减死代码与不变量固化](specs/speedup-prune-invariants.md) — 死代码清单、历史修复→属性映射、不变量证明方式与测试提速。
+- [适配 pi 核心到 1.12.0](specs/pi-core-1-12-upgrade.md) — 1.11.0/1.12.0 变更核对、退出收尾与 `@` 路径还原的验收与决策。
+- [发布 1.7.7 规格](specs/release-1-7-7.md) — 先适配 pi 1.12.0 再发布的范围、验收标准与决策。
 
 ## 查询沉淀 queries
 
@@ -68,3 +70,5 @@ updated: 2027-01-01
 - [1.7.6 发布记录](queries/release-1-7-6.md) — pi 核心 1.6.1 升级发版、生产链审计 0 项与开发依赖遗留告警。
 - [升级 pi 核心到 1.10.0](queries/pi-core-1-10-upgrade.md) — 破坏性变更核对、session_start 实测保留补调、退出验证与新上游审计公告。
 - [CI 未处理拒绝：过期确认编号属性测试](queries/ci-property-approval-unhandled.md) — 先等待后挂断言导致未处理拒绝；先挂断言并捕获真实编号。
+- [升级 pi 核心到 1.12.0](queries/pi-core-1-12-upgrade.md) — 1.11.0/1.12.0 变更核对、退出改用 ModelRuntime.dispose()、自定义工具还原 `@` 路径、审计结论。
+- [1.7.7 发布记录](queries/release-1-7-7.md) — pi 核心 1.12.0 适配与重发版、CI 三平台、npm 与 GitHub Release 实际结果。
