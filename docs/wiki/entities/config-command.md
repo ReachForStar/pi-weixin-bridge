@@ -3,13 +3,13 @@ title: CLI 配置入口
 type: entity
 tags: [CLI, 配置, 模型]
 created: 2026-09-30
-updated: 2026-10-01
+updated: 2027-01-01
 status: active
 ---
 
 ## 职责
 
-通过 pi-weixin-bridge config 管理现有桥接配置，无需重新扫码或执行完整安装。真实 CLI 与交互输入流验证通过。
+通过 pwb config 管理现有桥接配置（完整名 pi-weixin-bridge 也可用），无需重新扫码或执行完整安装。真实 CLI 与交互输入流验证通过。
 
 ## 关键文件与接口
 
@@ -24,6 +24,8 @@ status: active
 复用 Node 标准库与 pi SDK 实际供应方/模型目录，不引入依赖，不显示 pi 供应方密钥，不发送模型请求。配置保存到固定的 ~/.pi-weixin-bridge/config.json，环境变量优先。
 
 ## 重要变更记录
+
+2027-01-01：CLI 命令别名改为 `pwb`，帮助与提示语（包括 `pwb config` 帮助、配置保存后的重启提示、修改路径前的停止提示）同步修改，完整名仍可用，见[命令行别名 pwb](../queries/pwb-cli-alias.md)。
 
 版本号按用户要求准备为 1.7.1。交互菜单一次修改一项，空输入取消；模型先选择供应方，再选模型。命令行模型支持当次列表编号或完整引用。数组、对象、数字使用 JSON.parse。修改嵌套值保留兄弟字段；清除管理员与白名单保留空列表，清除整个 access 则明确提示恢复个人完整权限。
 

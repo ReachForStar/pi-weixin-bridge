@@ -39,6 +39,7 @@ updated: 2027-01-01
 - [适配 pi 核心到 1.12.0](specs/pi-core-1-12-upgrade.md) — 1.11.0/1.12.0 变更核对、退出收尾与 `@` 路径还原的验收与决策。
 - [发布 1.7.7 规格](specs/release-1-7-7.md) — 先适配 pi 1.12.0 再发布的范围、验收标准与决策。
 - [在线更新方法：微信 /update 与 update --check](specs/online-update.md) — 新增微信端在线更新入口与只检查模式的问题、验收与决策。
+- [命令行别名 pwb 代替 pi-weixin-bridge](specs/pwb-alias.md) — 双 bin 入口、帮助与示例改用 pwb 的验收与决策。
 
 ## 查询沉淀 queries
 
@@ -74,3 +75,4 @@ updated: 2027-01-01
 - [升级 pi 核心到 1.12.0](queries/pi-core-1-12-upgrade.md) — 1.11.0/1.12.0 变更核对、退出改用 ModelRuntime.dispose()、自定义工具还原 `@` 路径、审计结论。
 - [1.7.7 发布记录](queries/release-1-7-7.md) — pi 核心 1.12.0 适配与重发版、CI 三平台、npm 与 GitHub Release 实际结果。
 - [在线更新：微信 /update 与 update --check](queries/wechat-update-command.md) — 新增微信端在线更新入口与只检查模式，含更新助手双层 detach 与验收结果。
+- [命令行别名 pwb](queries/pwb-cli-alias.md) — package.json 双 bin 入口，帮助、提示语与 README 改用 pwb，真实安装验证。

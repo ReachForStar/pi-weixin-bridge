@@ -11,7 +11,7 @@ status: active
 
 用户问：这个版本更新后，其他用户要怎么更新；是否只能重新用 npm 安装；能否增加一个更新的方法。
 
-原先只有 CLI `pi-weixin-bridge update`（`src/cli.ts`）：校验 npm 全局安装 → `daemon stop` → `npm install -g pi-weixin-bridge@latest` → `daemon start`。它能免去手动 npm 重装，但必须在有终端的机器上执行，微信端与 `/help` 没有任何更新入口，也没有只检查不安装的命令。
+原先只有 CLI `pwb update`（`src/cli.ts`）：校验 npm 全局安装 → `daemon stop` → `npm install -g pi-weixin-bridge@latest` → `daemon start`。它能免去手动 npm 重装，但必须在有终端的机器上执行，微信端与 `/help` 没有任何更新入口，也没有只检查不安装的命令。
 
 ## 根因与依据
 
