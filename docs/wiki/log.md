@@ -270,3 +270,7 @@ PR #3（fork）把 pi-coding-agent 0.82.0 升到 1.4.0，冲突只在 `package-l
 ## [2026-12-29] refactor | 死代码删除、属性测试与测试提速
 
 四项目标落地：死代码删除（markdown.ts 9 导出减至 chunkText，删 buildVideoMessage/uploadVideo/dirExists/readPidOrNull，extractText 文件合并入 parser.ts，实测零调用 grep 复核）；等价收敛（uniqueByPrefix 统一 4 处短前缀匹配、builder 回复封套合并、bridge userFacingNotice 收敛）；历史修复 → 属性测试 test/properties.test.ts（11 类，含反例断言）；隐式不变量 test/invariants.test.ts（12 条，标注证明方式）。测试提速 44.7s → 16.9s：状态密集用例改 os.tmpdir()（/data/f fsync 约 28ms/次 vs /tmp 7ms）、config-command 无效用例同进程化。src 行数 6290 → 6179（-1.8%）：「删一半」与「不破坏功能」实测不可同时达成，规格验收已更新说明。验证：typecheck/build 通过，211 通过 + 7 跳过；npm pack 不含 test/tmp/docs。见 [规格](specs/speedup-prune-invariants.md)。
+
+## [2027-01-01] fix | 修复 CI 属性测试未处理拒绝
+
+提交 `29ec682` 的 CI 三平台 Unit tests 均以退出码 1 结束：211 项测试通过但 vitest 报 1 个未处理拒绝。根因是 `test/properties.test.ts` 的过期确认用例用 1ms 超时的 `Approvals`，先 `await delay(20)` 后才挂 `rejects` 断言，超时拒绝在等待期间无人处理；原用例还在过期清理后取编号，得到空串而必然通过。改为请求后立即挂拒绝断言并同步捕获真实编号，再等待过期验证不可 resolve。复现后验证：该文件 19 通过 0 错误；typecheck、build 通过；`npm test` 30 文件通过 + 1 跳过，211 通过 + 7 跳过。顺带处理体检项：更新[桥接运行可靠性](entities/bridge-reliability.md)变更记录、[规格](specs/speedup-prune-invariants.md)验证记录，[Windows 全局更新 EBUSY](queries/npm-global-install-ebusy.md) 结论已验证转 active。见 [CI 未处理拒绝](queries/ci-property-approval-unhandled.md)。

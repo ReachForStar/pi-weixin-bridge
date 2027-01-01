@@ -3,7 +3,7 @@ title: 提速百倍、删减死代码与不变量固化
 type: spec
 tags: [性能, 死代码, 属性测试, 不变量]
 created: 2026-12-29
-updated: 2026-12-29
+updated: 2027-01-01
 status: active
 ---
 
@@ -68,6 +68,7 @@ status: active
   - 属性测试 test/properties.test.ts：映射表 11 类历史修复落地，含反例断言。
   - 不变量 test/invariants.test.ts：12 条，每条标注证明方式（枚举穷举/性质测试/类型编码）。
   - 提速：属性/不变量等状态文件密集用例改用 os.tmpdir()（/data/f ext4 fsync 每次约 28ms，/tmp 约 7ms）；config-command 无效用例从 11 次 CLI 进程改为 2 次真实 CLI + 同进程 validateSettings 边界枚举；conversation-store 子进程依赖 node_modules 故保留仓库 tmp/。
+  - 2027-01-01 CI 修复：三平台 Unit tests 因 properties.test.ts 过期确认用例先等待后挂 rejects 断言产生 1 个未处理拒绝而失败；改为请求后立即挂拒绝断言并捕获真实编号。复现后验证：test/properties.test.ts 19 通过 0 错误；typecheck、build 通过；npm test 30 文件通过 + 1 跳过，211 通过 + 7 跳过。见 [CI 未处理拒绝](../queries/ci-property-approval-unhandled.md)。
   - 说明：src 行数下降 1.8% 远低于规格的 45%–55% 目标。逐文件盘点后确认剩余代码无实测零调用死代码：平台分支（win32/darwin/systemd/launchd）与协议字段在对应平台测试覆盖，删除会破坏发布面；发布产物本就不含 test/tmp/docs，仓库总行数（src+test+scripts）从 9736 降至 9918 后 test 增加 293 行。45%–55% 的删减目标与「不破坏功能」不可同时达成，按规格第 2 条（0 失败优先）取舍，保留全部行为。
 
 ## 关联

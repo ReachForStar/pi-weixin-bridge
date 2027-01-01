@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-12-29
+updated: 2027-01-01
 ---
 
 # Wiki 索引
@@ -67,3 +67,4 @@ updated: 2026-12-29
 - [升级 pi 核心到 1.6.1](queries/pi-core-1-6-1-upgrade.md) — 破坏性变更核对、凭据写入收尾、session_start 实测与 undici 告警解除。
 - [1.7.6 发布记录](queries/release-1-7-6.md) — pi 核心 1.6.1 升级发版、生产链审计 0 项与开发依赖遗留告警。
 - [升级 pi 核心到 1.10.0](queries/pi-core-1-10-upgrade.md) — 破坏性变更核对、session_start 实测保留补调、退出验证与新上游审计公告。
+- [CI 未处理拒绝：过期确认编号属性测试](queries/ci-property-approval-unhandled.md) — 先等待后挂断言导致未处理拒绝；先挂断言并捕获真实编号。

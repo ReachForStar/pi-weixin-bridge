@@ -3,8 +3,8 @@ title: Windows 全局更新 EBUSY
 type: query
 tags: [npm, Windows, 后台]
 created: 2026-09-30
-updated: 2026-09-30
-status: draft
+updated: 2027-01-01
+status: active
 ---
 
 ## 问题
