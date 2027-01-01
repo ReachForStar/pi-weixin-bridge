@@ -29,7 +29,7 @@ async function waitForHeadlessLogin(
 ): Promise<AccountState> {
   saveJson(join(STATE_DIR, "daemon", "runtime.json"), { state: "waiting-login", pid: process.pid, updatedAt: Date.now() });
   logger.warn(
-    "[main] 后台模式无法扫码。请在终端运行 `pi-weixin-bridge login` 重新扫码，扫码完成后服务自动恢复（后台等待中...）",
+    "[main] 后台模式无法扫码。请在终端运行 `pwb login` 重新扫码，扫码完成后服务自动恢复（后台等待中...）",
   );
   const state = await waitForAccountChange(prev, signal);
   logger.info(`[main] 检测到新账号 ${state.accountId}，恢复服务`);

@@ -130,7 +130,7 @@ export function globalInstallProblem(packageRoot: string = PKG_ROOT): string | u
   } catch (error) {
     return error instanceof Error ? error.message : String(error);
   }
-  if (!isInstalledUnder(packageRoot, root)) return "请先运行 npm install -g pi-weixin-bridge，再使用全局命令 update";
+  if (!isInstalledUnder(packageRoot, root)) return "请先运行 npm install -g pi-weixin-bridge，再使用全局命令 pwb update";
   return undefined;
 }
 

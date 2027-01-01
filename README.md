@@ -37,8 +37,10 @@ flowchart TD
 
 ```bash
 npm install -g pi-weixin-bridge
-pi-weixin-bridge install
+pwb install
 ```
+
+安装后命令为 `pwb`（如 `pwb status`、`pwb config`）；完整名 `pi-weixin-bridge` 作为等价别名同时可用。
 
 `install` 会依次：① 交互式选择保存路径（状态目录 / pi 工作目录，回车用默认，可 `install --yes` 跳过询问）→ ② 显示二维码供微信扫码绑定（已有账号则跳过）→ ③ 读取 pi models.json，选择供应方和默认模型 → ④ 启动后台 daemon → ⑤ 生成 Windows 后台快捷方式。非交互安装必须已有有效默认模型，或通过 PI_WEIXIN_MODEL 指定，仍会在未登录时显示二维码。
 
@@ -51,77 +53,77 @@ pi-weixin-bridge install
 ### CLI 命令
 
 ```bash
-pi-weixin-bridge install     # 一键安装（扫码绑定 + 后台 daemon + 快捷方式）
-pi-weixin-bridge login       # 扫码登录 / 重新绑定微信
-pi-weixin-bridge config      # 配置路径、模型、访问权限、项目、文件上限和预算
-pi-weixin-bridge start       # 前台运行桥接服务（默认）
-pi-weixin-bridge stop        # 停止后台 daemon
-pi-weixin-bridge status      # 查看后台 daemon 状态（pm2 list 风格表格：重启次数 / CPU / 内存 / 运行时长）
-pi-weixin-bridge daemon      # daemon 管理：start/stop/status/restart/logs/install-boot/uninstall-boot
-pi-weixin-bridge update      # 从 npm 更新最新版并重启后台
-pi-weixin-bridge update --check  # 只检查当前版本与 npm 最新版本，不安装也不停止后台
-pi-weixin-bridge uninstall   # 卸载（停服务、删自启与快捷方式，保留账号）
-pi-weixin-bridge help        # 帮助
+pwb install     # 一键安装（扫码绑定 + 后台 daemon + 快捷方式）
+pwb login       # 扫码登录 / 重新绑定微信
+pwb config      # 配置路径、模型、访问权限、项目、文件上限和预算
+pwb start       # 前台运行桥接服务（默认）
+pwb stop        # 停止后台 daemon
+pwb status      # 查看后台 daemon 状态（pm2 list 风格表格：重启次数 / CPU / 内存 / 运行时长）
+pwb daemon      # daemon 管理：start/stop/status/restart/logs/install-boot/uninstall-boot
+pwb update      # 从 npm 更新最新版并重启后台
+pwb update --check  # 只检查当前版本与 npm 最新版本，不安装也不停止后台
+pwb uninstall   # 卸载（停服务、删自启与快捷方式，保留账号）
+pwb help        # 帮助
 ```
 
 ### npm 更新与卸载
 
 ```bash
-pi-weixin-bridge update
+pwb update
 # 或停止后台后安装指定版本，再启动
-pi-weixin-bridge daemon stop
+pwb daemon stop
 npm install -g pi-weixin-bridge@版本号
-pi-weixin-bridge daemon start
+pwb daemon start
 
 # 先移除后台服务、自启和快捷方式，再移除 npm 包
-pi-weixin-bridge uninstall
+pwb uninstall
 npm uninstall -g pi-weixin-bridge
 ```
 
 GitHub 保存源码和 CI，用户安装与升级统一使用 npm 上已发布的包。账号与本地配置在卸载后保留。更新前停止后台，npm 安装失败时保持停止并明确提示；重新安装成功后运行 daemon start。
 
-不在终端时，管理员可在微信发送 `/update` 在线更新：先回复当前版本与 npm 最新版本，有新版本时由独立更新助手执行与 `pi-weixin-bridge update` 相同的流程（停后台 → npm 安装最新版 → 重启），约 1 分钟后恢复，完成后发送 `/status` 查看版本。仅在后台 daemon 运行且为 npm 全局安装时可用；前台运行或非全局安装会改为提示终端命令。`/update check` 只检查不更新。更新日志写入状态目录 `daemon/update.log`；更新失败时后台保持停止，需在终端运行 `pi-weixin-bridge update` 重试。
+不在终端时，管理员可在微信发送 `/update` 在线更新：先回复当前版本与 npm 最新版本，有新版本时由独立更新助手执行与 `pwb update` 相同的流程（停后台 → npm 安装最新版 → 重启），约 1 分钟后恢复，完成后发送 `/status` 查看版本。仅在后台 daemon 运行且为 npm 全局安装时可用；前台运行或非全局安装会改为提示终端命令。`/update check` 只检查不更新。更新日志写入状态目录 `daemon/update.log`；更新失败时后台保持停止，需在终端运行 `pwb update` 重试。
 
 ### 后台 daemon 常驻部署（内置，默认推荐）
 
-> 重要：后台进程无法扫码，须**先交互式登录一次**（`pi-weixin-bridge install` 选择模型并扫码，账号落盘），再启动 daemon。
+> 重要：后台进程无法扫码，须**先交互式登录一次**（`pwb install` 选择模型并扫码，账号落盘），再启动 daemon。
 
 ```bash
 # 1. 安装并选择模型（自动启动后台）
-pi-weixin-bridge install
+pwb install
 
 # 2. 启动后台 daemon（supervisor 常驻：崩溃自动重启、指数退避、日志轮转）
-pi-weixin-bridge daemon start
-pi-weixin-bridge daemon status    # 查看状态（pm2 list 风格表格）
-pi-weixin-bridge daemon logs      # 查看日志（末尾 50 行）
-pi-weixin-bridge daemon restart   # 重启
-pi-weixin-bridge daemon stop      # 停止
+pwb daemon start
+pwb daemon status    # 查看状态（pm2 list 风格表格）
+pwb daemon logs      # 查看日志（末尾 50 行）
+pwb daemon restart   # 重启
+pwb daemon stop      # 停止
 ```
 
 内置 daemon 零第三方依赖，PID/日志落在 `~/.pi-weixin-bridge/daemon/`；后台重启和自启依赖 npm 包及 Node 路径存在，跨平台（Windows/POSIX）。
 
-> **曾用 PM2 运行？** 1.6.0 起不再提供 PM2 配置。先 `pm2 stop pi-weixin-bridge` 停掉旧进程（避免两个实例同时轮询同一账号），再用 `pi-weixin-bridge daemon start` 启动。
+> **曾用 PM2 运行？** 1.6.0 起不再提供 PM2 配置。先 `pm2 stop pi-weixin-bridge` 停掉旧进程（避免两个实例同时轮询同一账号），再用 `pwb daemon start` 启动。
 
 **会话过期（errcode -14）重新扫码**：后台模式无法交互扫码，日志会提示：
 
 ```
-[main] 后台模式无法扫码。请在终端运行 `pi-weixin-bridge login` 重新扫码，扫码完成后服务自动恢复
+[main] 后台模式无法扫码。请在终端运行 `pwb login` 重新扫码，扫码完成后服务自动恢复
 ```
 
-在任意终端跑 `pi-weixin-bridge login` 扫码即可，daemon 检测到账号更新后自动恢复，无需重启服务。
+在任意终端跑 `pwb login` 扫码即可，daemon 检测到账号更新后自动恢复，无需重启服务。
 
 **开机自启（可选）**：
 
 ```bash
-pi-weixin-bridge daemon install-boot     # 注册每用户登录计划任务（免管理员）
-pi-weixin-bridge daemon uninstall-boot   # 移除
+pwb daemon install-boot     # 注册每用户登录计划任务（免管理员）
+pwb daemon uninstall-boot   # 移除
 ```
 
 ### Windows 后台快捷方式
 
-运行 `pi-weixin-bridge install` 会在 npm 包目录生成 `start-pi-weixin-bridge.lnk` 与 `stop-pi-weixin-bridge.lnk`，双击即可启动或停止后台。快捷方式以最小化方式运行 Node.js，后台子进程隐藏窗口，并保存状态目录、工作目录、模型和 pi 配置目录。
+运行 `pwb install` 会在 npm 包目录生成 `start-pi-weixin-bridge.lnk` 与 `stop-pi-weixin-bridge.lnk`，双击即可启动或停止后台。快捷方式以最小化方式运行 Node.js，后台子进程隐藏窗口，并保存状态目录、工作目录、模型和 pi 配置目录。
 
-CLI 与业务脚本使用 Node.js，不调用 PowerShell、cmd 或 bash。Windows 的快捷方式、进程统计和登录任务由固定版本 `winax@3.6.8` 调用 COM 接口执行；Windows 安装需要 Visual Studio 2022 C++ 构建工具及 Python，原生模块编译失败会终止安装。自启注册仍需运行 `pi-weixin-bridge daemon install-boot`。
+CLI 与业务脚本使用 Node.js，不调用 PowerShell、cmd 或 bash。Windows 的快捷方式、进程统计和登录任务由固定版本 `winax@3.6.8` 调用 COM 接口执行；Windows 安装需要 Visual Studio 2022 C++ 构建工具及 Python，原生模块编译失败会终止安装。自启注册仍需运行 `pwb daemon install-boot`。
 
 ### Windows / macOS / Linux 适配
 
@@ -134,10 +136,10 @@ CLI 与业务脚本使用 Node.js，不调用 PowerShell、cmd 或 bash。Window
 macOS 登录自启：
 
 ```bash
-pi-weixin-bridge daemon stop
-pi-weixin-bridge daemon install-boot
-pi-weixin-bridge status
-pi-weixin-bridge daemon uninstall-boot
+pwb daemon stop
+pwb daemon install-boot
+pwb status
+pwb daemon uninstall-boot
 ```
 
 自启依赖注册时的 Node、npm 包与配置路径；切换 Node 版本或修改路径后重新注册。三平台 CI 检查全部通过才允许 main 中的版本变化触发发布。
@@ -148,14 +150,14 @@ pi-weixin-bridge daemon uninstall-boot
 
 ```bash
 npm install -g pi-weixin-bridge
-pi-weixin-bridge install       # 选择路径、扫码和模型，随后启动后台
+pwb install       # 选择路径、扫码和模型，随后启动后台
 ```
 
 - 安装向导在非 TTY（如 CI / SSH 无终端）下自动使用默认路径；交互终端则会询问状态目录与工作目录。
 - 开机自启用 **systemd 用户服务**（免 root）：
   ```bash
-  pi-weixin-bridge daemon install-boot     # 注册并 enable systemd user service
-  pi-weixin-bridge daemon uninstall-boot   # 移除
+  pwb daemon install-boot     # 注册并 enable systemd user service
+  pwb daemon uninstall-boot   # 移除
   ```
   如需**未登录也随开机启动**，请管理员执行 `loginctl enable-linger <用户名>`。
 - WSL 需启用 systemd（`wsl --update` + 发行版内 systemd 作为 PID 1），否则 `daemon install-boot` 会提示不可用，可手动 `daemon start`。
@@ -166,25 +168,25 @@ pi-weixin-bridge install       # 选择路径、扫码和模型，随后启动�
 
 配置解析优先级：**环境变量 > `~/.pi-weixin-bridge/config.json`（install / config 写入）> 平台默认**。
 
-运行 `pi-weixin-bridge config` 交互式选择配置项；`config model` 单独选择 models.json 中的供应方和默认模型。配置不重新扫码、不自动启动后台，不改变已有会话通过 `/model` 选择的模型。
+运行 `pwb config` 交互式选择配置项；`config model` 单独选择 models.json 中的供应方和默认模型。配置不重新扫码、不自动启动后台，不改变已有会话通过 `/model` 选择的模型。
 
 ```bash
-pi-weixin-bridge config help
-pi-weixin-bridge config show
-pi-weixin-bridge config models
-pi-weixin-bridge config model 1
-pi-weixin-bridge config get model
-pi-weixin-bridge config set budget.dailyTokens 100000
-pi-weixin-bridge config set budget.timeZone Asia/Shanghai
-pi-weixin-bridge config set maxFileBytes 20971520
-pi-weixin-bridge config unset budget.dailyTokens
+pwb config help
+pwb config show
+pwb config models
+pwb config model 1
+pwb config get model
+pwb config set budget.dailyTokens 100000
+pwb config set budget.timeZone Asia/Shanghai
+pwb config set maxFileBytes 20971520
+pwb config unset budget.dailyTokens
 ```
 
 模型编号对应当次 `config models` 列表，也可传入完整供应方/模型引用。`config set <配置项> <值>` 与 `config unset <配置项>` 支持 `model`、`stateDir`、`workspace`、`access`、`access.admins`、`access.allowFrom`、`access.permission`、`budget`、`budget.dailyTokens`、`budget.dailyCost`、`budget.timeZone`、`maxFileBytes`、`projects`。数组和对象使用 JSON；建议在交互式 config 中输入 JSON，避免终端参数引号差异。
 
 配置保存前校验模型目录、权限、正数预算、时区、文件上限与项目结构，失败不改写原配置。修改嵌套项保留其他字段；`unset access.admins` 或 `unset access.allowFrom` 保留空列表，`unset access` 会恢复所有联系人完整权限，设置访问限制时必须配置管理员编号。
 
-保存后执行 `pi-weixin-bridge daemon restart`。修改状态目录或默认工作目录前必须 `daemon stop`；状态目录变更不会自动迁移旧账号、会话或任务，新目录需已有账号或重新登录，改路径后须重新注册自启。环境变量仍优先，可通过 `config show` 查看覆盖。从 1.6.1 升级后若提示未选择默认模型，运行 `config model`，再 `daemon start`。
+保存后执行 `pwb daemon restart`。修改状态目录或默认工作目录前必须 `daemon stop`；状态目录变更不会自动迁移旧账号、会话或任务，新目录需已有账号或重新登录，改路径后须重新注册自启。环境变量仍优先，可通过 `config show` 查看覆盖。从 1.6.1 升级后若提示未选择默认模型，运行 `config model`，再 `daemon start`。
 
 | 变量 | 默认 | 说明 |
 |---|---|---|
@@ -422,12 +424,12 @@ CI：GitHub Actions 在 push / PR 时自动跑 typecheck + test + build（Node 2
 | 现象 | 原因 / 解决 |
 |---|---|
 | 启动弹 node.exe 控制台框 | 用内置 daemon（已默认）；勿用 tsx CLI 直接拉起（会额外派生无 `windowsHide` 的子进程） |
-| 后台会话过期，收不到消息 | 后台模式无法扫码，日志提示运行 `pi-weixin-bridge login` 重新扫码，扫码后服务自动恢复 |
+| 后台会话过期，收不到消息 | 后台模式无法扫码，日志提示运行 `pwb login` 重新扫码，扫码后服务自动恢复 |
 | 自定义的保存路径不生效 | 路径写入 `~/.pi-weixin-bridge/config.json`（安装向导生成）；运行时环境变量 `PI_WEIXIN_STATE_DIR`/`PI_WEIXIN_WORKSPACE` 优先于 config.json。改完需 `daemon restart` |
 | Linux `daemon install-boot` 提示 systemd 不可用 | WSL 未启用 systemd（需 `wsl --update` 且 systemd 为 PID 1）；可手动 `daemon start` 后台运行 |
 | 状态目录 / 凭据权限 | POSIX 下状态目录自动 `700`、账号文件 `600`；若目录属主不是当前用户则 chmod 会静默跳过，请检查目录归属 |
 | 发图片但 pi 说“看不到图” | pi 全局 `images.blockImages` 为 true 会在送入模型前剥离图片；改为 false（`~/.pi/agent/settings.json`） |
-| 提示会话过期 / 要求重扫 | errcode -14，运行 `pi-weixin-bridge login` 重新扫码 |
+| 提示会话过期 / 要求重扫 | errcode -14，运行 `pwb login` 重新扫码 |
 | 消息被重复处理 / 冲突 | 同一微信账号勿多实例同时轮询 getUpdates；确保只有一个服务在跑 |
 | `/usage` 的 Token/成本显示 0 | 模型服务未返回 usage（部分 OpenAI 兼容代理/自建 vllm 不支持 stream usage），服务端行为非统计故障；上下文占用为本地估算不受影响 |
 | 微信发文件收不到 / 日志出现 terminated | CDN 下载瞬断，1.5.3+ 自动重试（3 次递增退避、120s 超时）；仍失败则重发文件 |

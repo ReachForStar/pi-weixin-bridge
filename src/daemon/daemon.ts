@@ -149,7 +149,7 @@ export async function startDaemon(): Promise<{ ok: boolean; message: string }> {
     const runtime = readRuntimeStatus();
     if (s.running && s.bridgePid && runtime?.pid === s.bridgePid) {
       if (runtime.state === "running") return { ok: true, message: `已启动（supervisor pid ${s.supervisorPid}，桥接 pid ${s.bridgePid}），消息循环已启动` };
-      if (runtime.state === "waiting-login") return { ok: true, message: "后台已启动，正在等待登录；请运行 pi-weixin-bridge login 扫码" };
+      if (runtime.state === "waiting-login") return { ok: true, message: "后台已启动，正在等待登录；请运行 pwb login 扫码" };
     }
     if (spawnError || child.exitCode !== null || child.signalCode !== null) break;
     await delay(100);

@@ -195,13 +195,13 @@ export class Features {
         if (argument.toLowerCase() === "check") return { reply: `${head}${status.updateAvailable ? `有新版本，发送 /update 开始更新。` : "已是最新版本。"}` };
         if (!status.updateAvailable) return { reply: `${head}已是最新版本，无需更新。` };
         if (process.env.PI_WEIXIN_SUPERVISED !== "1") {
-          return { reply: `${head}发现新版本 v${status.latest}，但当前不是后台 daemon 运行，无法自动重启；请在终端运行 pi-weixin-bridge update。` };
+          return { reply: `${head}发现新版本 v${status.latest}，但当前不是后台 daemon 运行，无法自动重启；请在终端运行 pwb update。` };
         }
         if (!this.updateDeps.isGlobalInstall()) {
-          return { reply: `${head}发现新版本 v${status.latest}，但当前不是 npm 全局安装，请在终端运行 npm install -g pi-weixin-bridge@latest，完成后运行 pi-weixin-bridge daemon restart。` };
+          return { reply: `${head}发现新版本 v${status.latest}，但当前不是 npm 全局安装，请在终端运行 npm install -g pi-weixin-bridge@latest，完成后运行 pwb daemon restart。` };
         }
         return {
-          reply: `${head}发现新版本 v${status.latest}，开始更新：先停止后台、安装最新版并重启，期间会短暂离线（约 1 分钟）。完成后发送 /status 查看版本；若未恢复，请在终端运行 pi-weixin-bridge update 或查看 daemon/update.log。`,
+          reply: `${head}发现新版本 v${status.latest}，开始更新：先停止后台、安装最新版并重启，期间会短暂离线（约 1 分钟）。完成后发送 /status 查看版本；若未恢复，请在终端运行 pwb update 或查看 daemon/update.log。`,
           afterSend: () => this.updateDeps.spawnUpdateWorker(),
         };
       }

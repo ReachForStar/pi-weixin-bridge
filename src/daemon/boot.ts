@@ -84,14 +84,14 @@ function installBootLinux(): { ok: boolean; message: string } {
     return {
       ok: false,
       message:
-        "未找到 systemctl（WSL 未启用 systemd 或系统不支持）。可手动在登录后运行 `pi-weixin-bridge daemon start`。",
+        "未找到 systemctl（WSL 未启用 systemd 或系统不支持）。可手动在登录后运行 `pwb daemon start`。",
     };
   }
   if (probe.status !== 0) {
     return {
       ok: false,
       message: `systemd 用户会话不可用（${probe.stderr?.trim() || "daemon-reload 失败"}）。可手动运行 ` +
-        "`pi-weixin-bridge daemon start`。",
+        "`pwb daemon start`。",
     };
   }
   mkdirSync(dirname(UNIT_FILE), { recursive: true });

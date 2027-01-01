@@ -31,9 +31,9 @@ const PKG_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SHORTCUTS = ["start-pi-weixin-bridge.lnk", "stop-pi-weixin-bridge.lnk", "start-pi-weixin-bridge.cjs", "stop-pi-weixin-bridge.cjs"];
 
 function printHelp(): void {
-  console.log(`pi-weixin-bridge — 微信 ClawBot ↔ pi 桥接服务
+  console.log(`pwb — 微信 ClawBot ↔ pi 桥接服务
 
-用法: pi-weixin-bridge <命令>
+用法: pwb <命令>（等价全名 pi-weixin-bridge）
 
 命令:
   install         选择路径 → 扫码绑定 → 选择供应方和默认模型 → 启动后台 → Windows 快捷方式
@@ -77,15 +77,15 @@ function printHelp(): void {
 
 示例:
   npm install -g pi-weixin-bridge
-  pi-weixin-bridge install
-  pi-weixin-bridge login
-  pi-weixin-bridge config
-  pi-weixin-bridge status
+  pwb install
+  pwb login
+  pwb config
+  pwb status
 `);
 }
 
 function printDaemonHelp(): void {
-  console.log(`pi-weixin-bridge daemon <子命令>
+  console.log(`pwb daemon <子命令>
 
 子命令:
   start            启动后台 daemon（崩溃自动重启；已运行则跳过）
@@ -101,7 +101,7 @@ function printDaemonHelp(): void {
   - PID 与日志位于 ~/.pi-weixin-bridge/daemon/（或 PI_WEIXIN_STATE_DIR 下）
   - 自启依赖当前包和 Node 路径存在；请通过 npm 全局安装
   - 后台模式下会话过期无法扫码：日志会提示在终端运行
-    pi-weixin-bridge login 重新扫码，扫码完成后服务自动恢复
+    pwb login 重新扫码，扫码完成后服务自动恢复
 `);
 }
 
@@ -251,8 +251,8 @@ async function install(args: string[]): Promise<void> {
   console.log("✅ 安装完成。");
   console.log(`   - 状态目录: ${choice.stateDir}`);
   console.log(`   - pi 工作目录: ${choice.workspace}`);
-  console.log("   - 服务已后台运行（pi-weixin-bridge status 查看）");
-  console.log("   - 开机自启（可选）：pi-weixin-bridge daemon install-boot");
+  console.log("   - 服务已后台运行（pwb status 查看）");
+  console.log("   - 开机自启（可选）：pwb daemon install-boot");
 }
 
 async function uninstall(): Promise<void> {
@@ -273,7 +273,7 @@ async function update(args: string[] = []): Promise<void> {
   if (args.includes("--check")) {
     const status = await checkForUpdate();
     console.log(status.updateAvailable
-      ? `当前版本 v${status.current}，npm 最新 v${status.latest}：有新版本。\n运行 pi-weixin-bridge update 更新（会停止后台、安装最新版并重启；微信管理员也可发送 /update）。`
+      ? `当前版本 v${status.current}，npm 最新 v${status.latest}：有新版本。\n运行 pwb update 更新（会停止后台、安装最新版并重启；微信管理员也可发送 /update）。`
       : `当前版本 v${status.current}，npm 最新 v${status.latest}：已是最新版本。`);
     return;
   }
@@ -332,7 +332,7 @@ export async function printDaemonStatus(): Promise<void> {
       `\nsupervisor pid ${st.supervisorPid}${st.bridgePid ? `，桥接 pid ${st.bridgePid}` : "（桥接进程未就绪）"}`,
     );
   } else {
-    console.log("\n未运行（pi-weixin-bridge daemon start 启动）");
+    console.log("\n未运行（pwb daemon start 启动）");
   }
   console.log(`桥接日志: ${BRIDGE_LOG_FILE}`);
   const runtime = readRuntimeStatus();

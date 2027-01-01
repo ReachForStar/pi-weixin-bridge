@@ -83,7 +83,7 @@ if (args.includes("--run")) {
     });
     child.on("close", (exitCode) => resolveExit(exitCode ?? 1));
   });
-  log(code === 0 ? "更新完成。" : `更新失败（退出码 ${code}），后台保持停止；请在终端运行 pi-weixin-bridge update 重试。`);
+  log(code === 0 ? "更新完成。" : `更新失败（退出码 ${code}），后台保持停止；请在终端运行 pwb update 重试。`);
   process.exit(code);
 }
 

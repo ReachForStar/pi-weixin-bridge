@@ -162,7 +162,7 @@ export async function runModelWizard(opts: { assumeYes?: boolean; interactive?: 
   const current = models.find((model) => model.ref === MODEL_REF);
   const interactive = (opts.interactive ?? process.stdout.isTTY === true) && !opts.assumeYes;
   if (!interactive) {
-    if (!current) throw new Error("非交互安装需要用 PI_WEIXIN_MODEL 指定 models.json 中的模型，或先运行 pi-weixin-bridge config model 选择");
+    if (!current) throw new Error("非交互安装需要用 PI_WEIXIN_MODEL 指定 models.json 中的模型，或先运行 pwb config model 选择");
     saveSettings({ model: current.ref });
     return current.ref;
   }

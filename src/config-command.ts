@@ -86,7 +86,7 @@ export async function setConfigValue(fieldName: string, raw?: string): Promise<v
       }
     }
   }
-  if ((field === "stateDir" || field === "workspace") && daemonStatus().running) throw new Error("修改路径前请运行 pi-weixin-bridge daemon stop，避免后台使用旧目录");
+  if ((field === "stateDir" || field === "workspace") && daemonStatus().running) throw new Error("修改路径前请运行 pwb daemon stop，避免后台使用旧目录");
   const patch = patchFor(settings, field, value);
   const next = { ...settings, ...patch };
   for (const key of Object.keys(next) as Array<keyof BridgeSettings>) if (next[key] === undefined) delete next[key];
@@ -99,7 +99,7 @@ export async function setConfigValue(fieldName: string, raw?: string): Promise<v
   if (field.startsWith("access.") && !next.access?.admins.length) console.log("管理员列表为空，受限访问模式下没有管理员；请配置 access.admins。");
   const variable = { stateDir: "PI_WEIXIN_STATE_DIR", workspace: "PI_WEIXIN_WORKSPACE", model: "PI_WEIXIN_MODEL" }[field as "stateDir" | "workspace" | "model"];
   if (variable && process.env[variable]) console.log(`${variable} 已设置，运行时仍优先使用环境变量。`);
-  console.log("运行中的服务请执行 pi-weixin-bridge daemon restart 使配置完整生效；修改路径后需重新注册自启。");
+  console.log("运行中的服务请执行 pwb daemon restart 使配置完整生效；修改路径后需重新注册自启。");
 }
 
 function showConfig(): void {
@@ -109,7 +109,7 @@ function showConfig(): void {
 }
 
 export function printConfigHelp(): void {
-  console.log(`pi-weixin-bridge config [子命令]
+  console.log(`pwb config [子命令]
 
   config                    交互式选择配置项，不扫码、不自动启动后台
   config show               查看已保存配置、实际路径/模型和环境变量覆盖
@@ -124,10 +124,10 @@ export function printConfigHelp(): void {
 ${Object.entries(fields).map(([key, label]) => `  ${key}  ${label}`).join("\n")}
 
 示例：
-  pi-weixin-bridge config models
-  pi-weixin-bridge config model <供应方/模型>
-  pi-weixin-bridge config set budget.dailyTokens 100000
-  pi-weixin-bridge config set budget.timeZone Asia/Shanghai
+  pwb config models
+  pwb config model <供应方/模型>
+  pwb config set budget.dailyTokens 100000
+  pwb config set budget.timeZone Asia/Shanghai
 
 环境变量优先。保存后请重启后台；修改路径前必须停止后台，旧账号/会话不会自动迁移。
 移除 access 会恢复所有联系人完整权限；设置访问限制时必须配置管理员编号。

@@ -201,7 +201,7 @@ describe("微信 /update 命令", () => {
     const foreground = make(true);
     const reply1 = await foreground.features.command("/update", ctx());
     expect(reply1?.reply).toContain("不是后台 daemon 运行");
-    expect(reply1?.reply).toContain("pi-weixin-bridge update");
+    expect(reply1?.reply).toContain("pwb update");
     expect(reply1?.afterSend).toBeUndefined();
     expect(foreground.spawned()).toBe(0);
 

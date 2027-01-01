@@ -37,8 +37,10 @@ The protocol is based on Tencent's official open-source repo [`Tencent/openclaw-
 
 ```bash
 npm install -g pi-weixin-bridge
-pi-weixin-bridge install
+pwb install
 ```
+
+After installation the command is `pwb` (for example `pwb status`, `pwb config`); the full name `pi-weixin-bridge` stays available as an equivalent alias.
 
 `install` will: ① interactively choose save paths (state dir / pi workspace; Enter for defaults, or `install --yes` to skip prompts) → ② show a QR code for WeChat binding (skipped if an account already exists) → ③ select a provider and default model from models.json → ④ start the daemon → ⑤ create Windows shortcuts. Non-interactive installation needs an existing default or PI_WEIXIN_MODEL; QR login is still required when no account is saved.
 
@@ -51,73 +53,73 @@ Path selection notes:
 ### CLI commands
 
 ```bash
-pi-weixin-bridge install     # one-line install (QR bind + background daemon + shortcuts)
-pi-weixin-bridge login       # QR login / re-bind WeChat
-pi-weixin-bridge config      # Configure paths, model, access, projects, file limits and budgets
-pi-weixin-bridge start       # run the bridge in the foreground (default)
-pi-weixin-bridge stop        # stop the background daemon
-pi-weixin-bridge status      # show background daemon status (pm2 list style table: restarts / CPU / memory / uptime)
-pi-weixin-bridge daemon      # daemon management: start/stop/status/restart/logs/install-boot/uninstall-boot
-pi-weixin-bridge update      # update from npm and restart the daemon
-pi-weixin-bridge update --check  # only report current and latest npm versions; installs nothing and stops nothing
-pi-weixin-bridge uninstall   # uninstall (stop service, remove boot task & shortcuts, keep account)
-pi-weixin-bridge help        # help
+pwb install     # one-line install (QR bind + background daemon + shortcuts)
+pwb login       # QR login / re-bind WeChat
+pwb config      # Configure paths, model, access, projects, file limits and budgets
+pwb start       # run the bridge in the foreground (default)
+pwb stop        # stop the background daemon
+pwb status      # show background daemon status (pm2 list style table: restarts / CPU / memory / uptime)
+pwb daemon      # daemon management: start/stop/status/restart/logs/install-boot/uninstall-boot
+pwb update      # update from npm and restart the daemon
+pwb update --check  # only report current and latest npm versions; installs nothing and stops nothing
+pwb uninstall   # uninstall (stop service, remove boot task & shortcuts, keep account)
+pwb help        # help
 ```
 
 ### npm updates and removal
 
 ```bash
-pi-weixin-bridge update
-pi-weixin-bridge uninstall
+pwb update
+pwb uninstall
 npm uninstall -g pi-weixin-bridge
 ```
 
 GitHub hosts source and CI. Install released packages from npm. Updates stop the daemon before replacing the package; failed installs leave it stopped. Account and local settings remain after removal.
 
-Without a terminal, an admin can send `/update` from WeChat: the bot reports the current and latest npm versions, and when a newer version exists an independent update helper runs the same flow as `pi-weixin-bridge update` (stop daemon → install latest from npm → restart). The daemon recovers in about a minute; send `/status` afterwards to check the version. It is available only when the bridge runs as the background daemon and is a global npm install; foreground runs or non-global installs get the terminal command instead. `/update check` only reports and changes nothing. The helper logs to `daemon/update.log` in the state directory; if the install fails the daemon stays stopped, and `pi-weixin-bridge update` in a terminal retries it.
+Without a terminal, an admin can send `/update` from WeChat: the bot reports the current and latest npm versions, and when a newer version exists an independent update helper runs the same flow as `pwb update` (stop daemon → install latest from npm → restart). The daemon recovers in about a minute; send `/status` afterwards to check the version. It is available only when the bridge runs as the background daemon and is a global npm install; foreground runs or non-global installs get the terminal command instead. `/update check` only reports and changes nothing. The helper logs to `daemon/update.log` in the state directory; if the install fails the daemon stays stopped, and `pwb update` in a terminal retries it.
 
 ### Background daemon deployment (built-in, recommended)
 
-> Important: a background process cannot scan a QR code, so you must **log in interactively once first** (`pi-weixin-bridge install`, scan and select a model), then start the daemon.
+> Important: a background process cannot scan a QR code, so you must **log in interactively once first** (`pwb install`, scan and select a model), then start the daemon.
 
 ```bash
 # 1. Install, scan and select the default model
-pi-weixin-bridge install
+pwb install
 
 # 2. Start the background daemon (a supervisor keeps it alive: auto-restart on crash, exponential backoff, log rotation)
-pi-weixin-bridge daemon start
-pi-weixin-bridge daemon status    # show status (pm2 list style table)
-pi-weixin-bridge daemon logs      # view logs (last 50 lines)
-pi-weixin-bridge daemon restart   # restart
-pi-weixin-bridge daemon stop      # stop
+pwb daemon start
+pwb daemon status    # show status (pm2 list style table)
+pwb daemon logs      # view logs (last 50 lines)
+pwb daemon restart   # restart
+pwb daemon stop      # stop
 ```
 
 The built-in daemon has zero third-party dependencies, and PID/logs live in `~/.pi-weixin-bridge/daemon/` (restart and boot require the npm package and Node paths to exist), cross-platform (Windows/POSIX).
 
 `daemon stop` sends SIGTERM first, so the bridge can abort the running model request, notify the chat and release the instance lock; it force-kills only after the grace period (6 s for the child, 8 s for the supervisor). In foreground mode the first Ctrl+C shuts down gracefully and a second one exits immediately.
 
-> **Previously running under PM2?** PM2 configuration is no longer shipped as of 1.6.0. First stop the old process with `pm2 stop pi-weixin-bridge` (to avoid two instances polling the same account), then start with `pi-weixin-bridge daemon start`.
+> **Previously running under PM2?** PM2 configuration is no longer shipped as of 1.6.0. First stop the old process with `pm2 stop pi-weixin-bridge` (to avoid two instances polling the same account), then start with `pwb daemon start`.
 
 **Session expiry (errcode -14) and re-scanning**: a background process cannot scan interactively, so the log will tell you to:
 
 ```
-[main] Cannot scan QR in background mode. Run `pi-weixin-bridge login` in a terminal to re-scan; the service resumes automatically once scanning completes.
+[main] Cannot scan QR in background mode. Run `pwb login` in a terminal to re-scan; the service resumes automatically once scanning completes.
 ```
 
-Just run `pi-weixin-bridge login` in any terminal and scan; the daemon detects the new account and resumes automatically — no service restart needed.
+Just run `pwb login` in any terminal and scan; the daemon detects the new account and resumes automatically — no service restart needed.
 
 **Start on boot (optional)**:
 
 ```bash
-pi-weixin-bridge daemon install-boot     # register a per-user logon scheduled task (no admin, hidden window)
-pi-weixin-bridge daemon uninstall-boot   # remove it
+pwb daemon install-boot     # register a per-user logon scheduled task (no admin, hidden window)
+pwb daemon uninstall-boot   # remove it
 ```
 
 ### Windows background shortcuts
 
-`pi-weixin-bridge install` creates `start-pi-weixin-bridge.lnk` and `stop-pi-weixin-bridge.lnk` in the npm package directory. Double-click them to start or stop the daemon. The shortcuts run Node.js minimized, while daemon child processes hide their windows and preserves the state directory, workspace, model and pi configuration directory.
+`pwb install` creates `start-pi-weixin-bridge.lnk` and `stop-pi-weixin-bridge.lnk` in the npm package directory. Double-click them to start or stop the daemon. The shortcuts run Node.js minimized, while daemon child processes hide their windows and preserves the state directory, workspace, model and pi configuration directory.
 
-The CLI and application scripts run in Node.js without invoking PowerShell, cmd or bash. Windows shortcuts, process statistics and login tasks use pinned `winax@3.6.8` COM bindings for WMI and Task Scheduler. Windows installation requires Visual Studio 2022 C++ build tools and Python; a native build failure stops installation. Register login startup with `pi-weixin-bridge daemon install-boot`.
+The CLI and application scripts run in Node.js without invoking PowerShell, cmd or bash. Windows shortcuts, process statistics and login tasks use pinned `winax@3.6.8` COM bindings for WMI and Task Scheduler. Windows installation requires Visual Studio 2022 C++ build tools and Python; a native build failure stops installation. Register login startup with `pwb daemon install-boot`.
 
 ### Linux / WSL
 
@@ -125,14 +127,14 @@ This project is cross-platform (Windows / Linux / macOS; the daemon's process-tr
 
 ```bash
 npm install -g pi-weixin-bridge
-pi-weixin-bridge install
+pwb install
 ```
 
 - The install wizard automatically uses default paths in non-TTY environments (CI / SSH without a terminal); in an interactive terminal it prompts for the state dir and workspace.
 - Start on boot uses a **systemd user service** (no root required):
   ```bash
-  pi-weixin-bridge daemon install-boot     # register & enable the systemd user service
-  pi-weixin-bridge daemon uninstall-boot   # remove it
+  pwb daemon install-boot     # register & enable the systemd user service
+  pwb daemon uninstall-boot   # remove it
   ```
   To start on boot **without a login session**, an admin must run `loginctl enable-linger <username>`.
 - WSL requires systemd enabled (`wsl --update` + systemd as PID 1 in the distro); otherwise `daemon install-boot` reports it unavailable — use `daemon start` manually.
@@ -149,18 +151,18 @@ Fresh installs use ~/pi-weixin-project. Existing Windows configurations retain D
 
 Resolution priority: **environment variables > `~/.pi-weixin-bridge/config.json` (written by install / config) > platform defaults**.
 
-Run `pi-weixin-bridge config` to choose a setting interactively, or `config model` to select a provider and default model from pi models.json. Configuration does not log in again or start the daemon automatically, and does not replace existing per-conversation model selections.
+Run `pwb config` to choose a setting interactively, or `config model` to select a provider and default model from pi models.json. Configuration does not log in again or start the daemon automatically, and does not replace existing per-conversation model selections.
 
 ```bash
-pi-weixin-bridge config help
-pi-weixin-bridge config show
-pi-weixin-bridge config models
-pi-weixin-bridge config model 1
-pi-weixin-bridge config get model
-pi-weixin-bridge config set budget.dailyTokens 100000
-pi-weixin-bridge config set budget.timeZone Asia/Shanghai
-pi-weixin-bridge config set maxFileBytes 20971520
-pi-weixin-bridge config unset budget.dailyTokens
+pwb config help
+pwb config show
+pwb config models
+pwb config model 1
+pwb config get model
+pwb config set budget.dailyTokens 100000
+pwb config set budget.timeZone Asia/Shanghai
+pwb config set maxFileBytes 20971520
+pwb config unset budget.dailyTokens
 ```
 
 Model numbers refer to the current `config models` list; full provider/model references are also accepted. `config set <key> <value>` and `config unset <key>` support model, stateDir, workspace, access, access.admins, access.allowFrom, access.permission, budget, budget.dailyTokens, budget.dailyCost, budget.timeZone, maxFileBytes, and projects. Use JSON for arrays and objects; interactive input avoids shell quoting differences. Invalid settings leave the saved configuration unchanged. Nested changes preserve sibling fields. Clearing admins or allowFrom keeps an empty list; removing access entirely restores full permissions for every contact.
@@ -334,12 +336,12 @@ CI runs typecheck + tests + build on push / PR (Node 22 across ubuntu / windows 
 | Symptom | Cause / Fix |
 |---|---|
 | node.exe console pops up at startup | Use the built-in daemon (the default); don't launch directly via the tsx CLI (it spawns an extra child process without `windowsHide`) |
-| Background session expired, no messages | Background mode can't scan; the log tells you to run `pi-weixin-bridge login` in a terminal and re-scan — the service resumes automatically after scanning |
+| Background session expired, no messages | Background mode can't scan; the log tells you to run `pwb login` in a terminal and re-scan — the service resumes automatically after scanning |
 | Custom save path not taking effect | Paths are written to `~/.pi-weixin-bridge/config.json` (generated by the install wizard); at runtime the `PI_WEIXIN_STATE_DIR`/`PI_WEIXIN_WORKSPACE` env vars take priority over config.json. After changing, run `daemon restart` |
 | Linux `daemon install-boot` says systemd unavailable | WSL has systemd disabled (needs `wsl --update` + systemd as PID 1); run `daemon start` manually instead |
 | State dir / credentials permissions | On POSIX the state dir is auto-tightened to `700` and the account file to `600`; if the directory's owner is not the current user the chmod is silently skipped — check directory ownership |
 | You send an image but pi says it "can't see it" | pi's global `images.blockImages` being true strips images before they reach the model; set it to false (`~/.pi/agent/settings.json`) |
-| "Session expired" / asked to re-scan | errcode -14; run `pi-weixin-bridge login` to re-scan |
+| "Session expired" / asked to re-scan | errcode -14; run `pwb login` to re-scan |
 | Messages processed twice / conflicts | Don't run multiple instances polling getUpdates for the same WeChat account; make sure only one service is running |
 | `/usage` shows 0 tokens / cost | The model service doesn't report usage (some OpenAI-compatible proxies / self-hosted vLLM don't support streaming usage); this is a server-side behavior, not a stats failure — context usage is a local estimate and unaffected |
 | File sent on WeChat not received / `terminated` in logs | Transient CDN download drop; 1.5.3+ retries automatically (3 attempts, increasing backoff, 120s timeout) — resend the file if it still fails |
