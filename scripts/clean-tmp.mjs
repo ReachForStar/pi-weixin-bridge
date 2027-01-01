@@ -14,6 +14,7 @@ const TEST_PREFIXES = [
   "notification-test-", "pidcheck-", "piwx-media-", "piwx-wiz-", "queue-documents-",
   "session-queue-", "tool-check-", "wizard-", "orphan-stop-", "sup-graceful-", "sup-force-",
   "bench-atomic-", "bench-fsync-", "bench-journal-", "bench-manual-", "prop-",
+  "update-check-", "update-helper-",
 ];
 
 let removed = 0;
