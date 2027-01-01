@@ -33,7 +33,7 @@ status: active
 - `npm run typecheck`、`npm run build` 通过；`npm test`：31 文件通过 + 1 跳过，228 项通过 + 7 项按平台跳过。
 - 真实安装验证：`npm pack --pack-destination tmp/pwb-pack` 生成 tarball，`npm install -g --prefix tmp/pwb-prefix <tgz>` 后 `bin/` 下同时出现 `pwb` 与 `pi-weixin-bridge` 两个符号链接（均指向 `../lib/node_modules/pi-weixin-bridge/bin/pi-weixin-bridge.js`）；`pwb help` 输出以「pwb — 微信 ClawBot ↔ pi 桥接服务」「用法: pwb <命令>（等价全名 pi-weixin-bridge）」开头，与 `pi-weixin-bridge help` 输出逐字一致；`pwb config help`、`pwb daemon help` 标题为 `pwb config [子命令]`、`pwb daemon <子命令>`。
 - `rg` 复核 `src`、`scripts`、`test`、README 中不再出现 `pi-weixin-bridge <子命令>` 形式的命令示例；保留的 `pi-weixin-bridge` 仅为包名、npm 命令、路径、文件名、任务名与协议标识。
-- 局限：真实安装验证使用临时前缀（不是本机全局安装）；未在 Windows 上验证 `.cmd` 包装器生成的 `pwb.cmd`，也未发布新版本到 npm（已发布的 1.7.7 无 `pwb` 入口，需下一次发布后用户更新才可用）。
+- 局限：真实安装验证使用临时前缀（不是本机全局安装）；未在 Windows 上验证 `.cmd` 包装器生成的 `pwb.cmd`。已随 1.8.0 发布到 npm（见 [1.8.0 发布记录](release-1-8-0.md)）：已发布 tarball 的 `bin` 含 `pwb` 与 `pi-weixin-bridge`，临时前缀安装后 `pwb help` 实测可用；使用旧版本的用户需要先执行一次终端更新（`pwb update` 或 `npm install -g pi-weixin-bridge@latest`）才能获得 `pwb` 命令。
 
 ## 涉及模块
 

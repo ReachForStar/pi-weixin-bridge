@@ -41,6 +41,8 @@ status: active
 
 ## 验证
 
+已随 1.8.0 发布到 npm（见 [1.8.0 发布记录](release-1-8-0.md)）：发布 tarball 实测通过，`pwb update --check` 与 `/update` 需更新到 1.8.0 后可用。
+
 - `npm run typecheck`、`npm run build` 通过。
 - `npm test`：31 文件通过 + 1 跳过，228 项通过 + 7 项按平台跳过（新增 `test/update.test.ts` 15 项）。
 - `test/update.test.ts` 覆盖：版本比较与预发布规则、`npm view` 输出解析与拒绝、`checkForUpdate` 四分支与错误传播、全局安装路径比较；更新助手真实子进程的 `--run` 成功/失败退出码与日志、`--detach` 子进程在中间进程退出后继续完成、无参数拒绝；`spawnUpdateWorker` 的启动参数；`Features` 的 `/update check`、已是最新、可更新时 `afterSend` 才触发、前台/非全局拒绝、非管理员拒绝且不查询；真实 CLI `bin/pi-weixin-bridge.js update --check` 输出格式且不停止后台。
